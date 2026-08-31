@@ -14,9 +14,9 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  ********************************************************************************/
 
-import { Bind, injectable, IsBound, multiInject, optional } from "inversify";
+import { Container, injectable, multiInject, optional } from "inversify";
 import { Action } from "sprotty-protocol";
-import { bindInjectable } from "../../utils/inversify.js";
+import { BindingContext, isInjectable } from "../../utils/inversify.js";
 import { ActionHandlerRegistry, IActionHandler, IActionHandlerInitializer } from "../actions/action-handler.js";
 import { TYPES } from "../types.js";
 import { ICommand } from "./command.js";
@@ -68,7 +68,7 @@ interface ActionHolder {
 /**
  * Use this method in your DI configuration to register a new command to the diagram.
  */
-export function configureCommand<T extends Action>(context: { bind: Bind, isBound: IsBound },
+export function configureCommand<T extends Action>(context: BindingContext,
         constr: ICommandConstructor<T>) {
     bindInjectable(context, constr, 'Commands');
     if (!context.isBound(ACTION_HOLDER)) {
