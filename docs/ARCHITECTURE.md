@@ -134,6 +134,7 @@ For language-server scenarios the editing doctrine is text-first — the diagram
 ## Gotchas
 
 - `blockUntil` deadlocks silently: `SetModelCommand` waits for `InitializeCanvasBoundsCommand`, `RequestBoundsCommand` waits for `ComputedBoundsAction`. If the DOM div is missing or layout flags are misconfigured, actions queue in `postponedActions` forever and the diagram just freezes.
+- `ViewerOptions.baseDiv` and `.hiddenDiv` must be unique per container. The viewer finds its div by id once, on the first render, and patches that element from then on; with duplicate ids it can render into the wrong div (`ModelViewer` warns about a duplicate `baseDiv`; a shared `hiddenDiv` is silently reused by both containers). Canvas bounds measured on a div with zero width or height make fit-to-screen a no-op.
 - A postprocessor bound only to `TYPES.IVNodePostprocessor` does not run during hidden or popup rendering — bounds computation needs `TYPES.HiddenVNodePostprocessor` too.
 - Some `TYPES` symbol descriptions don't match their keys (`HiddenVNodePostprocessor: Symbol('HiddenVNodeDecorator')`, `IAnchorComputer: Symbol('IAnchor')`); the four context-menu symbols use `Symbol.for` while everything else uses `Symbol`. Match on the *key*, never the description.
 - `CreateElementCommand` (`features/edit/create.ts`) is exported but not registered anywhere — apps must `configureCommand` it themselves or `CreateElementAction` hits "missing handler".

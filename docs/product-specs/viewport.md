@@ -9,12 +9,15 @@
 - `CenterAction` centers the given elements, or the whole model if none are given; `FitToScreenAction` additionally adjusts zoom so they fill the canvas — as documented in the sprotty.org key-binding table (CTRL-SHIFT-C / CTRL-SHIFT-F) — (unverified)
 - Model updates preserve the current viewport (adjudicated as a bug when they didn't, [#130](https://github.com/eclipse-sprotty/sprotty/issues/130)) — (unverified)
 - The application must dispatch `InitializeCanvasBoundsAction` when the canvas container is resized; center/fit compute against the last known canvas bounds (adjudicated intended in [#220](https://github.com/eclipse-sprotty/sprotty/issues/220)) — (unverified)
+- `FitToScreenAction` on a canvas with zero width or height leaves the viewport unchanged and logs a warning; `CenterAction` is unaffected — enforced by `packages/sprotty/src/features/viewport/center-fit.spec.ts`
+- A viewport change whose scroll or zoom is not finite, or whose zoom is not greater than 0 after `limitViewport`, is ignored: `SetViewportAction` logs a warning, and center/fit leave the viewport unchanged. An animated change starting from such a viewport jumps to the new one instead of interpolating — enforced by `packages/sprotty/src/features/viewport/viewport.spec.ts` and `center-fit.spec.ts`
 - **Acknowledged gap**: center/fit dispatched together with the initial model set/update is intended to take effect once canvas bounds are initialized, but is currently unreliable — the open bug cluster [#121](https://github.com/eclipse-sprotty/sprotty/issues/121)/[#147](https://github.com/eclipse-sprotty/sprotty/issues/147)/[#164](https://github.com/eclipse-sprotty/sprotty/issues/164). Until fixed, dispatch center/fit after `InitializeCanvasBoundsAction` has been processed.
 
 ## Deliberately not promised
 
 - Animation timing and easing of viewport transitions, and the step sizes of wheel/keyboard zoom and scroll.
 - The command-merging internals of `SetViewportCommand`.
+- The wording and log level of the warnings for skipped or ignored viewport changes (the default `NullLogger` discards them).
 - Running with disabled or partial viewport limits — the limits are part of the current contract until [#441](https://github.com/eclipse-sprotty/sprotty/issues/441) decides otherwise.
 - The visual appearance of projection bars (CSS-styleable by design).
 
@@ -22,7 +25,7 @@
 
 - Actions: `SetViewportAction`, `GetViewportAction`, `CenterAction`, `FitToScreenAction`
 - Commands: `SetViewportCommand`, `CenterCommand`, `FitToScreenCommand`, `BoundsAwareViewportCommand`
-- Config: `ViewerOptions.zoomLimits`, `.horizontalScrollLimits`, `.verticalScrollLimits`; `limitViewport`
+- Config: `ViewerOptions.zoomLimits`, `.horizontalScrollLimits`, `.verticalScrollLimits`; `limitViewport`, `isValidViewport`
 - Interaction: `ScrollMouseListener`, `ZoomMouseListener`, `CenterKeyboardListener`
 - Model: `Viewport`, `ViewportRootElementImpl`, `ProjectedViewportView` (projection bars — used as root view, no DI module)
 
