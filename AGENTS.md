@@ -1,6 +1,6 @@
 # Sprotty
 
-Sprotty is a web-based diagramming framework: TypeScript, SVG rendering through a snabbdom virtual DOM, InversifyJS dependency injection. This repo is an npm-workspaces monorepo (npm — the repo migrated off yarn) targeting Node 24 (CI) with TypeScript ~5.9, ESM with explicit `.js` extensions on relative imports. Published packages: `sprotty` (client framework), `sprotty-protocol` (shared actions/model, zero runtime deps), `sprotty-elk` (ELK layout integration), `sprotty-library` (prebuilt diagram elements), `generator-sprotty` (Yeoman scaffolding, CommonJS).
+Sprotty is a web-based diagramming framework: TypeScript, SVG rendering through a snabbdom virtual DOM, InversifyJS dependency injection. This repo is an npm-workspaces monorepo (npm — the repo migrated off yarn) targeting Node 24 (CI) with TypeScript ~5.9, ESM with explicit `.js` extensions on relative imports. Published packages: `sprotty` (client framework), `sprotty-protocol` (shared actions/model, zero runtime deps), `sprotty-elk` (ELK layout integration), `sprotty-library` (prebuilt diagram elements), `generator-sprotty` (Yeoman scaffolding).
 
 ## Commands
 

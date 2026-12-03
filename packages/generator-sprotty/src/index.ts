@@ -41,17 +41,17 @@ class SprottyGenerator extends Generator {
     private answers: Answers;
 
     writing(): void {
-        this.sourceRoot(path.join(__dirname, TEMPLATE_DIR));
+        this.sourceRoot(path.join(import.meta.dirname, TEMPLATE_DIR));
 
         for (const file of ['package.json', 'tsconfig.json', 'src']) {
             this.fs.copy(
                 this.templatePath(file),
                 this._projectPath(file),
                 {
-                    process: (content: Buffer) =>
-                        this._replaceTemplateWords(content),
-                    processDestinationPath: (destPath: string) =>
-                        this._replaceTemplateNames(destPath),
+                    fileTransform: ({ destinationPath, contents }) => ({
+                        path: this._replaceTemplateNames(destinationPath),
+                        contents: this._replaceTemplateWords(contents),
+                    }),
                 }
             );
         }
@@ -61,10 +61,10 @@ class SprottyGenerator extends Generator {
                 this.templatePath('static'),
                 this._projectPath('static'),
                 {
-                    process: (content: Buffer) =>
-                        this._replaceTemplateWords(content),
-                    processDestinationPath: (destPath: string) =>
-                        this._replaceTemplateNames(destPath),
+                    fileTransform: ({ destinationPath, contents }) => ({
+                        path: this._replaceTemplateNames(destinationPath),
+                        contents: this._replaceTemplateWords(contents),
+                    }),
                 }
             );
         }
@@ -74,8 +74,8 @@ class SprottyGenerator extends Generator {
         const extensionPath = this._projectPath();
 
         const opts = { cwd: extensionPath };
-        this.spawnCommandSync('npm', ['install'], opts);
-        this.spawnCommandSync('npm', ['run', 'build'], opts);
+        this.spawnSync('npm', ['install'], opts);
+        this.spawnSync('npm', ['run', 'build'], opts);
     }
 
     async prompting(): Promise<void> {
@@ -124,4 +124,4 @@ class SprottyGenerator extends Generator {
 
 }
 
-export = SprottyGenerator;
+export default SprottyGenerator;

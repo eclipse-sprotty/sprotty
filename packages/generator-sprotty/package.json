@@ -3,8 +3,9 @@
     "version": "1.4.0",
     "description": "Yeoman generator for Sprotty",
     "license": "(EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0)",
+    "type": "module",
     "engines": {
-        "node": ">=14.0.0"
+        "node": "^22.18.0 || >=24.11.0"
     },
     "keywords": [
         "yeoman-generator",
@@ -26,16 +27,7 @@
     },
     "dependencies": {
         "chalk": "^4.1.2",
-        "lodash": "^4.17.21",
-        "which": "^2.0.2",
-        "yeoman-generator": "^5.9.0"
-    },
-    "devDependencies": {
-        "@types/lodash": "^4.14.199",
-        "@types/which": "^2.0.1",
-        "@types/yeoman-generator": "^5.2.12",
-        "@types/yeoman-test": "^4.0.4",
-        "yeoman-test": "^7.4.0"
+        "yeoman-generator": "^10.3.1"
     },
     "scripts": {
         "clean": "shx rm -fr app *.tsbuildinfo",
@@ -50,6 +42,6 @@
         "sprotty-local-template",
         "src"
     ],
-    "main": "app/index",
-    "types": "app/index"
+    "main": "app/index.js",
+    "types": "app/index.d.ts"
 }

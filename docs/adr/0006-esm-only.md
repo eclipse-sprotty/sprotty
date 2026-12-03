@@ -25,3 +25,7 @@ Option 3, implemented in [#515](https://github.com/eclipse-sprotty/sprotty/pull/
 - CommonJS consumers must migrate to import Sprotty ≥ 2.0; this is part of the 2.0 breaking-change sweep (see ADR-0003).
 - The snabbdom `~3.5.1` pin's reason has lapsed — unpinning is re-evaluated in `docs/exec-plans/active/v2-release.md`.
 - The build now emits ES2022, where class fields declared without initializer exist with value `undefined` — `'prop' in element` feature checks became unreliable (found in the #515 review; see the gotcha in `docs/ARCHITECTURE.md`).
+
+## Amendment 2026-12-03: `generator-sprotty` is ESM too
+
+The CommonJS exception for `generator-sprotty` no longer holds. Every `yeoman-generator` release after 5.x is ESM-only, and 5.x pulls in vulnerable `@octokit` packages through `github-username` (dependabot PRs [#594](https://github.com/eclipse-sprotty/sprotty/pull/594) and [#595](https://github.com/eclipse-sprotty/sprotty/pull/595)). The generator moved to `yeoman-generator` 10 and `"type": "module"`, so all published packages are now ESM. Consequences for generator users: Node `^22.18.0 || >=24.11.0` (the range `yeoman-generator` 10 requires) and a `yo` release that loads ESM generators.
