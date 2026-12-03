@@ -50,6 +50,10 @@ function expectComputedRootStyleToBeSkipped(property: string, value: string): vo
     vi.spyOn(globalThis, 'getComputedStyle').mockImplementation(element =>
         element === source ? computedSourceStyle : computedTargetStyle
     );
+    // happy-dom >= 21 blocks iframe page loading, so hand the exporter a detached document instead
+    vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue(
+        { document: document.implementation.createHTMLDocument('') } as unknown as Window
+    );
 
     const result = new TestSvgExporter().createSvgForTest(source);
 

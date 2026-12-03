@@ -18,6 +18,7 @@
 - 2026-08-25: Plan created by rescuing the decisions parked in discussion #489, milestone 12, and the #488/#515 threads (AX design-history work).
 - 2026-08-27: Inversify item closed as done-on-8 and the range-widening follow-up split out, after the ADR-0007 record.
 - 2026-09-09: Deprecated-API sweep closed against #566 while working off the changelog backlog; the generator template's `sprotty: ^1.0.0` range still needs to move to `^2.0.0` at release.
+- 2026-12-03: `generator-sprotty` moved to `yeoman-generator` 10 and ESM to drop vulnerable `@octokit` packages (#594, #595), amending ADR-0006; Node requirement for the generator is now `^22.18.0 || >=24.11.0`.
 
 ## Decision log
 
