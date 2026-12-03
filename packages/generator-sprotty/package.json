@@ -26,7 +26,7 @@
         "directory": "packages/generator-sprotty"
     },
     "dependencies": {
-        "chalk": "^4.1.2",
+        "chalk": "^6.0.1",
         "yeoman-generator": "^10.3.1"
     },
     "scripts": {
