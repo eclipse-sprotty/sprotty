@@ -24,7 +24,7 @@ import { ViewerOptions } from '../../base/views/viewer-options.js';
 import { matchesKeystroke } from '../../utils/keyboard.js';
 import { isBoundsAware } from '../bounds/model.js';
 import { isSelectable } from '../select/model.js';
-import { isViewport, limitViewport } from './model.js';
+import { isValidViewport, isViewport, limitViewport } from './model.js';
 import { ViewportAnimation } from './viewport.js';
 
 @injectable()
@@ -73,7 +73,10 @@ export abstract class BoundsAwareViewportCommand extends Command {
                 const newViewport = this.getNewViewport(bounds, model);
                 if (newViewport) {
                     const { zoomLimits, horizontalScrollLimits, verticalScrollLimits } = this.viewerOptions;
-                    this.newViewport = limitViewport(newViewport, model.canvasBounds, horizontalScrollLimits, verticalScrollLimits, zoomLimits);
+                    const limitedViewport = limitViewport(newViewport, model.canvasBounds, horizontalScrollLimits, verticalScrollLimits, zoomLimits);
+                    if (isValidViewport(limitedViewport)) {
+                        this.newViewport = limitedViewport;
+                    }
                 }
             }
         }
@@ -173,8 +176,16 @@ export class FitToScreenCommand extends BoundsAwareViewportCommand {
         return this.action.elementIds;
     }
 
+    override execute(context: CommandExecutionContext): CommandReturn {
+        if (this.hasZeroArea(context.root.canvasBounds)) {
+            context.logger.warn(this, `Fit to screen skipped: the canvas '${this.viewerOptions.baseDiv}' has zero width or height`,
+                context.root.canvasBounds);
+        }
+        return super.execute(context);
+    }
+
     getNewViewport(bounds: Bounds, model: SModelRootImpl): Viewport | undefined {
-        if (!Dimension.isValid(model.canvasBounds)) {
+        if (!Dimension.isValid(model.canvasBounds) || this.hasZeroArea(model.canvasBounds)) {
             return undefined;
         }
         const c = Bounds.center(bounds);
@@ -196,6 +207,14 @@ export class FitToScreenCommand extends BoundsAwareViewportCommand {
             },
             zoom: zoom
         };
+    }
+
+    /**
+     * A canvas with zero width or height has no area to fit into: the zoom would be 0
+     * and the scroll NaN or infinite.
+     */
+    protected hasZeroArea(canvasBounds: Bounds): boolean {
+        return canvasBounds.width === 0 || canvasBounds.height === 0;
     }
 }
 

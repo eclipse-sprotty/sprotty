@@ -24,9 +24,9 @@ import { IModelFactory } from '../../base/model/smodel-factory.js';
 import { registerModelElement } from '../../base/model/smodel-utils.js';
 import { TYPES } from '../../base/types.js';
 import { SGraphImpl, SNodeImpl } from '../../graph/sgraph.js';
-import { ConsoleLogger } from '../../utils/logging.js';
+import { ConsoleLogger, ILogger, LogLevel } from '../../utils/logging.js';
 import { ViewportRootElementImpl } from './viewport-root.js';
-import { SetViewportCommand } from './viewport.js';
+import { SetViewportCommand, ViewportAnimation } from './viewport.js';
 
 describe('BoundsAwareViewportCommand', () => {
     const container = new Container();
@@ -75,4 +75,74 @@ describe('BoundsAwareViewportCommand', () => {
         expect(viewport.scroll).deep.equals(newViewportData.scroll);
     });
 
+});
+
+class RecordingLogger implements ILogger {
+    logLevel = LogLevel.log;
+    readonly warnings: string[] = [];
+    error(): void {}
+    warn(thisArg: any, message: string): void {
+        this.warnings.push(message);
+    }
+    info(): void {}
+    log(): void {}
+}
+
+describe('Viewport changes with non-finite values', () => {
+    const container = new Container();
+    container.load(defaultModule);
+    registerModelElement(container, 'graph', SGraphImpl);
+    const modelFactory = container.get<IModelFactory>(TYPES.IModelFactory);
+
+    function createContext(viewport: Viewport): CommandExecutionContext & { logger: RecordingLogger } {
+        const root = modelFactory.createRoot({ id: 'graph', type: 'graph', children: [] }) as ViewportRootElementImpl;
+        root.scroll = viewport.scroll;
+        root.zoom = viewport.zoom;
+        return {
+            root,
+            modelFactory,
+            duration: 0,
+            modelChanged: undefined!,
+            logger: new RecordingLogger(),
+            syncer: new AnimationFrameSyncer()
+        };
+    }
+
+    const validViewport: Viewport = { scroll: { x: 10, y: 20 }, zoom: 2 };
+    const invalidViewports: Viewport[] = [
+        { scroll: { x: NaN, y: 0 }, zoom: 1 },
+        { scroll: { x: 0, y: 0 }, zoom: NaN }
+    ];
+
+    for (const invalid of invalidViewports) {
+        it(`SetViewportCommand ignores ${JSON.stringify(invalid, (k, v) => Number.isNaN(v) ? 'NaN' : v)} and warns`, () => {
+            const context = createContext(validViewport);
+            const cmd = new SetViewportCommand(SetViewportAction.create('graph', invalid, { animate: false }));
+            (cmd as any).viewerOptions = container.get(TYPES.ViewerOptions);
+            const root = context.root as ViewportRootElementImpl;
+
+            cmd.execute(context);
+            expect(root.scroll).toEqual(validViewport.scroll);
+            expect(root.zoom).toBe(validViewport.zoom);
+            expect(context.logger.warnings).toHaveLength(1);
+
+            cmd.undo(context);
+            cmd.redo(context);
+            expect(root.scroll).toEqual(validViewport.scroll);
+            expect(root.zoom).toBe(validViewport.zoom);
+        });
+    }
+
+    it('ViewportAnimation from a non-finite viewport applies the new viewport right away', () => {
+        const brokenViewport: Viewport = { scroll: { x: NaN, y: -100_000 }, zoom: 0.01 };
+        const context = createContext(brokenViewport);
+        const root = context.root as ViewportRootElementImpl;
+        const animation = new ViewportAnimation(root, brokenViewport, validViewport, context);
+
+        for (const t of [0, 0.5, 1]) {
+            animation.tween(t, context);
+            expect(root.scroll).toEqual(validViewport.scroll);
+            expect(root.zoom).toBe(validViewport.zoom);
+        }
+    });
 });
