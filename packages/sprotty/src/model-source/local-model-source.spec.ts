@@ -84,7 +84,7 @@ describe('LocalModelSource', () => {
     }
 
     it('sets the model in fixed mode', () => {
-        const container = setup({ needsClientLayout: false });
+        const container = setup({ microLayoutOnModelUpdate: false });
         const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
         const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
 
@@ -115,7 +115,7 @@ describe('LocalModelSource', () => {
     });
 
     it('requests bounds in dynamic mode', async () => {
-        const container = setup({ needsClientLayout: true });
+        const container = setup({ microLayoutOnModelUpdate: true });
         const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
         const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
 
@@ -187,7 +187,7 @@ describe('LocalModelSource', () => {
     });
 
     it('adds and removes elements', () => {
-        const container = setup({ needsClientLayout: false });
+        const container = setup({ microLayoutOnModelUpdate: false });
         const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
         const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
 
@@ -259,7 +259,7 @@ describe('LocalModelSource', () => {
     });
 
     it('resolves promises in fixed mode', async () => {
-        const container = setup({ needsClientLayout: false });
+        const container = setup({ microLayoutOnModelUpdate: false });
         const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
         const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
 
@@ -280,7 +280,7 @@ describe('LocalModelSource', () => {
     });
 
     it('resolves promises in dynamic mode', async () => {
-        const container = setup({ needsClientLayout: true });
+        const container = setup({ microLayoutOnModelUpdate: true });
         const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
         const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
 
@@ -317,5 +317,27 @@ describe('LocalModelSource', () => {
         await promise2;
 
         expect(dispatcher.actions).to.have.lengthOf(4);
+    });
+
+    it('applies computed bounds to the measured model when another model is set meanwhile', async () => {
+        const container = setup({ microLayoutOnModelUpdate: true });
+        const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
+        const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
+
+        const root1: SModelElement = { type: 'root', id: 'root' };
+        const root2: SModelElement = { type: 'root', id: 'root' };
+        const promise1 = modelSource.setModel(root1);
+        modelSource.setModel(root2);
+        expect(dispatcher.requests).to.have.lengthOf(2);
+        dispatcher.dispatch(ComputedBoundsAction.create([
+            {
+                elementId: 'root',
+                newSize: { width: 20, height: 20 }
+            }
+        ], { requestId: dispatcher.requests[0].requestId }));
+        await promise1;
+
+        expect(root1).to.deep.include({ size: { width: 20, height: 20 } });
+        expect(root2).not.to.have.property('size');
     });
 });

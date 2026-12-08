@@ -15,61 +15,15 @@
  ********************************************************************************/
 
 import { inject, injectable } from 'inversify';
-import { Action, ComputedBoundsAction, Dimension, ExportSvgAction, Point, RequestModelAction, SModelElement, SModelIndex, SModelRoot } from 'sprotty-protocol';
+import {
+    Action, ComputedBoundsAction, Dimension, ExportSvgAction, Point, RequestBoundsAction, RequestModelAction, SModelElement, SModelIndex,
+    SModelRoot
+} from 'sprotty-protocol';
 import { IActionDispatcher } from '../base/actions/action-dispatcher.js';
 import { ActionHandlerRegistry, IActionHandler, IActionHandlerInitializer } from '../base/actions/action-handler.js';
 import { ICommand } from '../base/commands/command.js';
 import { TYPES } from '../base/types.js';
 import { ViewerOptions } from '../base/views/viewer-options.js';
-
-/**
- * A model source is serving the model to the event cycle. It represents
- * the entry point to the client for external sources, such as model
- * editors.
- *
- * As an `IActionHandler` it listens to actions in and reacts to them with
- * commands or actions if necessary. This way, you can implement action
- * protocols between the client and the outside world.
- *
- * There are two default implementations for a ModelSource:
- *
- *  - The `LocalModelSource` handles the actions to calculate bounds and
- *    set/update the model
- *  - the `DiagramServerProxy` connects via websocket to a remote source.
- *    It can be used to connect to a model editor that provides the model,
- *    layouts diagrams, transfers selection and answers model queries from
- *    the client.
- */
-@injectable()
-export abstract class ModelSource implements IActionHandler, IActionHandlerInitializer {
-
-    @inject(TYPES.IActionDispatcher) readonly actionDispatcher: IActionDispatcher;
-    @inject(TYPES.ViewerOptions) protected viewerOptions: ViewerOptions;
-
-    initialize(registry: ActionHandlerRegistry): void {
-        // Register this model source
-        registry.register(RequestModelAction.KIND, this);
-        registry.register(ExportSvgAction.KIND, this);
-    }
-
-    abstract get model(): SModelRoot;
-
-    abstract handle(action: Action): ICommand | Action | void;
-
-    /**
-     * Commit changes from the internal SModel back to the currentModel.
-     *
-     * This method is meant to be called only by CommitModelCommand and other commands
-     * that need to feed the current internal model back to the model source. It does
-     * not have any side effects such as triggering layout or bounds computation, as the
-     * internal model is already current. See `CommitModelAction` for details.
-     *
-     * @param newRoot the new model.
-     * @return the previous model.
-     */
-    abstract commitModel(newRoot: SModelRoot): Promise<SModelRoot> | SModelRoot;
-}
-
 
 @injectable()
 export class ComputedBoundsApplicator {
@@ -103,3 +57,64 @@ export class ComputedBoundsApplicator {
         e.size = {...newSize};
     }
 }
+
+/**
+ * A model source is serving the model to the event cycle. It represents
+ * the entry point to the client for external sources, such as model
+ * editors.
+ *
+ * As an `IActionHandler` it listens to actions in and reacts to them with
+ * commands or actions if necessary. This way, you can implement action
+ * protocols between the client and the outside world.
+ *
+ * There are two default implementations for a ModelSource:
+ *
+ *  - The `LocalModelSource` handles the actions to calculate bounds and
+ *    set/update the model
+ *  - the `DiagramServerProxy` connects via websocket to a remote source.
+ *    It can be used to connect to a model editor that provides the model,
+ *    layouts diagrams, transfers selection and answers model queries from
+ *    the client.
+ */
+@injectable()
+export abstract class ModelSource implements IActionHandler, IActionHandlerInitializer {
+
+    @inject(TYPES.IActionDispatcher) readonly actionDispatcher: IActionDispatcher;
+    @inject(TYPES.ViewerOptions) protected viewerOptions: ViewerOptions;
+    @inject(ComputedBoundsApplicator) protected readonly computedBoundsApplicator: ComputedBoundsApplicator;
+
+    initialize(registry: ActionHandlerRegistry): void {
+        // Register this model source
+        registry.register(RequestModelAction.KIND, this);
+        registry.register(ExportSvgAction.KIND, this);
+    }
+
+    abstract get model(): SModelRoot;
+
+    abstract handle(action: Action): ICommand | Action | void;
+
+    /**
+     * Commit changes from the internal SModel back to the currentModel.
+     *
+     * This method is meant to be called only by CommitModelCommand and other commands
+     * that need to feed the current internal model back to the model source. It does
+     * not have any side effects such as triggering layout or bounds computation, as the
+     * internal model is already current. See `CommitModelAction` for details.
+     *
+     * @param newRoot the new model.
+     * @return the previous model.
+     */
+    abstract commitModel(newRoot: SModelRoot): Promise<SModelRoot> | SModelRoot;
+
+    /**
+     * Measure the bounds of the given model in a hidden rendering, which also applies micro-layouts,
+     * and apply them to that model.
+     *
+     * @return an index of the given model, as created when applying the bounds.
+     */
+    protected async computeBounds(root: SModelRoot): Promise<SModelIndex> {
+        const computedBounds = await this.actionDispatcher.request<ComputedBoundsAction>(RequestBoundsAction.create(root));
+        return this.computedBoundsApplicator.apply(root, computedBounds);
+    }
+}
+

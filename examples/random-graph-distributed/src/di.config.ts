@@ -37,8 +37,7 @@ export default (containerId: string) => {
         configureModelElement(context, 'label', SLabelImpl, SLabelView);
 
         configureViewerOptions(context, {
-            needsClientLayout: false,
-            needsServerLayout: true,
+            microLayoutOnModelUpdate: false,
             baseDiv: containerId
         });
     });
