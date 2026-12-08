@@ -39,7 +39,7 @@ async function condition(cb: () => boolean): Promise<void> {
 }
 
 describe('DiagramServer', () => {
-    function createServer(): {
+    function createServer(withLayoutEngine = true): {
         server: DiagramServer,
         actionHandlerRegistry: ServerActionHandlerRegistry,
         dispatched: Action[]
@@ -58,24 +58,23 @@ describe('DiagramServer', () => {
                     };
                 }
             },
-            ModelLayoutEngine: {
+            ModelLayoutEngine: withLayoutEngine ? {
                 layout: model => {
                     (model as SModelRoot & BoundsAware).position = { x: 10, y: 10 };
                     return model;
                 }
-            },
+            } : undefined,
             ServerActionHandlerRegistry: actionHandlerRegistry
         });
         return { server, actionHandlerRegistry, dispatched };
     }
 
-    it('sets the model without client or server layout', async () => {
-        const { server, dispatched } = createServer();
+    it('sets the model without client layout or layout engine', async () => {
+        const { server, dispatched } = createServer(false);
         await server.accept(<RequestModelAction>{
             kind: RequestModelAction.KIND,
             options: {
-                needsClientLayout: false,
-                needsServerLayout: false
+                microLayoutOnModelUpdate: false
             },
             requestId: 'req1'
         });
@@ -91,13 +90,12 @@ describe('DiagramServer', () => {
         });
     });
 
-    it('sets the model with server layout, but without client layout', async () => {
-        const { server, dispatched } = createServer();
+    it('sets the model with layout engine, but without client layout', async () => {
+        const { server, dispatched } = createServer(true);
         await server.accept(<RequestModelAction>{
             kind: RequestModelAction.KIND,
             options: {
-                needsClientLayout: false,
-                needsServerLayout: true
+                microLayoutOnModelUpdate: false
             },
             requestId: 'req1'
         });
@@ -114,34 +112,33 @@ describe('DiagramServer', () => {
         });
     });
 
-    it('requests bounds with client layout, but without server layout', async () => {
-        const { server, dispatched } = createServer();
+    it('sets the model with client layout, but without layout engine', async () => {
+        const { server, dispatched } = createServer(false);
         await server.accept(<RequestModelAction>{
             kind: RequestModelAction.KIND,
             options: {
-                needsClientLayout: true,
-                needsServerLayout: false
+                microLayoutOnModelUpdate: true
             },
             requestId: 'req1'
         });
         expect(dispatched).to.have.lengthOf(1);
         expect(dispatched[0]).to.deep.equal({
-            kind: RequestBoundsAction.KIND,
+            kind: SetModelAction.KIND,
             newRoot: {
                 type: 'root',
                 id: 'root',
                 revision: 1
-            }
+            },
+            responseId: 'req1'
         });
     });
 
-    it('requests bounds with client and server layout, then processes the bounds', async () => {
-        const { server, dispatched } = createServer();
+    it('requests bounds with client layout and layout engine, then processes the bounds', async () => {
+        const { server, dispatched } = createServer(true);
         server.accept(<RequestModelAction>{
             kind: RequestModelAction.KIND,
             options: {
-                needsClientLayout: true,
-                needsServerLayout: true
+                microLayoutOnModelUpdate: true
             },
             requestId: 'req1'
         });

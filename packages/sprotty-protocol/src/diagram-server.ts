@@ -22,7 +22,7 @@ import {
 import { DiagramServices, DiagramState, IDiagramGenerator, IModelLayoutEngine } from './diagram-services.js';
 import { SModelRoot } from './model.js';
 import { Deferred } from './utils/async.js';
-import { applyBounds, cloneModel } from './utils/model-utils.js';
+import { applyBounds } from './utils/model-utils.js';
 
 /**
  * An instance of this class is responsible for handling a single diagram client. It holds the current
@@ -73,33 +73,18 @@ export class DiagramServer {
     }
 
     /**
-     * Whether the client needs to compute the layout of parts of the model. This affects the behavior
-     * of `submitModel`.
+     * Whether the client measures bounds and applies micro-layouts in a hidden rendering before the model
+     * is shown. If the server has a layout engine, this affects the behavior of `submitModel`.
      *
      * This setting is determined by the `DiagramOptions` that are received with the `RequestModelAction`
-     * from the client. If the client does not specify whether it needs client layout, the default value
+     * from the client. If the client does not specify `microLayoutOnModelUpdate`, the default value
      * is `true`.
      */
-    get needsClientLayout(): boolean {
-        if (this.state.options && this.state.options.needsClientLayout !== undefined) {
-            return !!this.state.options.needsClientLayout;
+    get microLayoutOnModelUpdate(): boolean {
+        if (this.state.options && this.state.options.microLayoutOnModelUpdate !== undefined) {
+            return !!this.state.options.microLayoutOnModelUpdate;
         }
         return true;
-    }
-
-    /**
-     * Whether the server needs to compute the layout of parts of the model. This affects the behavior
-     * of `submitModel`.
-     *
-     * This setting is determined by the `DiagramOptions` that are received with the `RequestModelAction`
-     * from the client. If the client does not specify whether it needs server layout, the default value
-     * is `false`.
-     */
-    get needsServerLayout(): boolean {
-        if (this.state.options && this.state.options.needsServerLayout !== undefined) {
-            return !!this.state.options.needsServerLayout;
-        }
-        return false;
     }
 
     /**
@@ -197,22 +182,21 @@ export class DiagramServer {
 
     /**
      * Submit a model to the client after it has been updated in the server state.
+     *
+     * If the server has a layout engine and `microLayoutOnModelUpdate` is set, the layout engine needs the
+     * bounds measured by the client, so they are requested first. Otherwise the model is sent directly;
+     * a client with `microLayoutOnModelUpdate` measures it before showing it.
      */
-     protected async submitModel(newRoot: SModelRoot, update: boolean, cause?: Action): Promise<void> {
-        if (this.needsClientLayout) {
-            if (!this.needsServerLayout) {
-                // In this case the client won't send us the computed bounds
-                this.dispatch({ kind: RequestBoundsAction.KIND, newRoot });
+    protected async submitModel(newRoot: SModelRoot, update: boolean, cause?: Action): Promise<void> {
+        if (this.layoutEngine && this.microLayoutOnModelUpdate) {
+            const request = RequestBoundsAction.create(newRoot);
+            const response = await this.request<ComputedBoundsAction>(request);
+            const currentRoot = this.state.currentRoot;
+            if (response.revision === currentRoot.revision) {
+                applyBounds(currentRoot, response);
+                await this.doSubmitModel(currentRoot, update, cause);
             } else {
-                const request = RequestBoundsAction.create(newRoot);
-                const response = await this.request<ComputedBoundsAction>(request);
-                const currentRoot = this.state.currentRoot;
-                if (response.revision === currentRoot.revision) {
-                    applyBounds(currentRoot, response);
-                    await this.doSubmitModel(currentRoot, update, cause);
-                } else {
-                    this.rejectRemoteRequest(cause, new Error(`Model revision does not match: ${response.revision}`));
-                }
+                this.rejectRemoteRequest(cause, new Error(`Model revision does not match: ${response.revision}`));
             }
         } else {
             await this.doSubmitModel(newRoot, update, cause);
@@ -223,7 +207,7 @@ export class DiagramServer {
         if (newRoot.revision !== this.state.revision) {
             return;
         }
-        if (this.needsServerLayout && this.layoutEngine) {
+        if (this.layoutEngine) {
             newRoot = await this.layoutEngine.layout(newRoot);
         }
         const modelType = newRoot.type;
@@ -250,12 +234,6 @@ export class DiagramServer {
     protected async handleLayout(action: LayoutAction): Promise<void> {
         if (!this.layoutEngine) {
             return;
-        }
-        if (!this.needsServerLayout) {
-            let newRoot = cloneModel(this.state.currentRoot);
-            newRoot = await this.layoutEngine.layout(newRoot);
-            newRoot.revision = ++this.state.revision;
-            this.state.currentRoot = newRoot;
         }
         await this.doSubmitModel(this.state.currentRoot, true, action);
     }

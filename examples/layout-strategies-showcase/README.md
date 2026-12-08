@@ -31,7 +31,7 @@ After exploring this example, you should understand:
 
 1. **Layout Strategy Selection** - When to use client, server, or hybrid approaches
 2. **Configuration Patterns** - How to set up each strategy with dependency injection
-3. **Viewer Options** - Configuring `needsClientLayout` and `needsServerLayout` properly
+3. **Viewer Options** - Configuring `microLayoutOnModelUpdate`; layout runs whenever a layout engine is bound
 4. **ELK Integration** - Setting up Eclipse Layout Kernel for server-side layout
 5. **Layout Workflow** - Understanding the bounds computation and rendering phases
 6. **Model Structure** - How to structure models for each layout strategy

@@ -4,17 +4,19 @@
 
 ## Behaviour contract
 
-Layout responsibility is negotiated by two flags — `needsClientLayout` (default `true`) and `needsServerLayout` (default `false`) — set in the client's `ViewerOptions` and transmitted to the server inside `RequestModelAction.options`:
+Layout responsibility is decided by two things: the client flag `microLayoutOnModelUpdate` (default `true`), set in the client's `ViewerOptions` and transmitted to the server inside `RequestModelAction.options`, and whether the server has a `ModelLayoutEngine`. The flag was named `needsClientLayout` before 2.0; a server that still reads the old key does not find it and uses its default. Since 2.0 there is no `serverLayoutOnModelUpdate` (formerly `needsServerLayout`) option: a server with a layout engine always runs it on model updates, and a client that still sends the key has no effect:
 
-- Neither flag: the server answers `RequestModelAction` with `SetModelAction` carrying final coordinates — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("sets the model without client or server layout").
-- Server layout only: the server runs its `ModelLayoutEngine` before sending `SetModelAction`/`UpdateModelAction` — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("sets the model with server layout, but without client layout").
-- Client layout only: the server sends `RequestBoundsAction` in place of a set/update, and the resulting `ComputedBoundsAction` is **not** sent back to the server (round-trip avoidance) — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("requests bounds with client layout, but without server layout").
-- Both flags: the client answers `RequestBoundsAction` with `ComputedBoundsAction`; the server applies the bounds, runs macro layout, and submits `UpdateModelAction` — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("requests bounds with client and server layout, then processes the bounds").
+- No client layout, no layout engine: the server answers `RequestModelAction` with `SetModelAction` carrying final coordinates — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("sets the model without client layout or layout engine").
+- Layout engine only: the server runs its `ModelLayoutEngine` before sending `SetModelAction`/`UpdateModelAction` — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("sets the model with layout engine, but without client layout").
+- Client layout only: the server answers with `SetModelAction`/`UpdateModelAction` as without client layout, and the client measures the model in a hidden rendering before showing it; the bounds are **not** sent to the server (round-trip avoidance), and a `SetModelAction` answering a `RequestModelAction` keeps its `responseId` — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("sets the model with client layout, but without layout engine") and `packages/sprotty/src/model-source/diagram-server.spec.ts` ("measures a model received from the server before dispatching it"). Servers that predate 2.0 send `RequestBoundsAction` without a `requestId` instead; the client still applies the resulting bounds locally — enforced by `packages/sprotty/src/model-source/diagram-server.spec.ts` ("applies computed bounds locally when the server did not request them").
+- Client layout and layout engine: the server sends `RequestBoundsAction` with a `requestId`; the client answers with `ComputedBoundsAction`, which it forwards because it is a response; the server applies the bounds, runs macro layout, and submits the laid-out model, which the client shows without measuring it again because its revision matches the forwarded bounds — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("requests bounds with client layout and layout engine, then processes the bounds") and `packages/sprotty/src/model-source/diagram-server.spec.ts` ("forwards computed bounds that answer a server request", "does not measure a model whose bounds were already forwarded to the server").
 
 Further promises:
 
 - On the client, bounds requests are answered by measuring a hidden rendering — enforced by `packages/sprotty/src/features/bounds/hidden-bounds-updater.spec.ts`.
-- `LocalModelSource` honours the same negotiation without a server (fixed vs. dynamic bounds mode) — enforced by `packages/sprotty/src/model-source/local-model-source.spec.ts`.
+- Actions received from the server are dispatched in the order they were received, also while a received model is being measured — enforced by `packages/sprotty/src/model-source/diagram-server.spec.ts` ("keeps the order of received actions while a model is measured").
+- `LocalModelSource` honours `microLayoutOnModelUpdate` without a server (fixed vs. dynamic bounds mode) — enforced by `packages/sprotty/src/model-source/local-model-source.spec.ts`.
+- `LocalModelSource`, like `DiagramServer`, runs its layout engine whenever one is bound — (unverified)
 - Custom server behaviour registers through `ServerActionHandlerRegistry`; action kinds without a registered handler fall back to the built-in handling — enforced by `packages/sprotty-protocol/src/diagram-server.spec.ts` ("calls a registered action handler" / "does not call an unregistered action handler").
 - Actions crossing the wire are plain JSON objects discriminated by `kind`; consumers never need `instanceof` (see ADR-0002) — (unverified)
 - Request/response actions correlate via `requestId`, namespaced per context (`setRequestContext`) so client- and server-generated ids cannot collide (see ADR-0001) — (unverified)
@@ -35,7 +37,7 @@ Further promises:
 - Server side: `DiagramServer`, `DiagramServices`, `IDiagramGenerator`, `IModelLayoutEngine`, `ServerActionHandlerRegistry`
 - Wire: `ActionMessage`, `RequestModelAction`, `SetModelAction`, `UpdateModelAction`, `RequestBoundsAction`, `ComputedBoundsAction`
 - Client side: `DiagramServerProxy`, `WebSocketDiagramServerProxy`, `LocalModelSource`
-- Config: `needsClientLayout`, `needsServerLayout` (in `ViewerOptions` / `DiagramOptions`)
+- Config: `microLayoutOnModelUpdate` (in `ViewerOptions` / `DiagramOptions`); a bound `ModelLayoutEngine` (in `DiagramServices`)
 
 ## Pointers
 
