@@ -23,6 +23,7 @@ import {
     ComputedBoundsAction,
     ExportSvgAction,
     isActionMessage,
+    isResponseAction,
     OpenAction,
     RequestModelAction, RequestPopupModelAction, SetModelAction,
     SModelRoot,
@@ -35,7 +36,7 @@ import { TYPES } from '../base/types.js';
 import { RequestBoundsCommand } from '../features/bounds/bounds-manipulation.js';
 import { UpdateModelCommand } from '../features/update/update-model.js';
 import { ILogger } from '../utils/logging.js';
-import { ComputedBoundsApplicator, ModelSource } from './model-source.js';
+import { ModelSource } from './model-source.js';
 
 /**
  * Sent by the external server when to signal a state change.
@@ -61,7 +62,6 @@ const receivedFromServerProperty = '__receivedFromServer';
 export abstract class DiagramServerProxy extends ModelSource {
 
     @inject(TYPES.ILogger) protected logger: ILogger;
-    @inject(ComputedBoundsApplicator) protected readonly computedBoundsApplicator: ComputedBoundsApplicator;
 
     clientId: string;
 
@@ -71,6 +71,18 @@ export abstract class DiagramServerProxy extends ModelSource {
     };
 
     protected lastSubmittedModelType: string;
+
+    /**
+     * Revision of the last model whose computed bounds were forwarded to the server. A model received
+     * with this revision has already been measured, so it is shown without measuring it again.
+     */
+    protected lastForwardedBoundsRevision?: number;
+
+    /**
+     * Bounds computations of received models, chained so that actions received from the server are
+     * dispatched in the order they were received.
+     */
+    protected boundsComputations: Promise<unknown> = Promise.resolve();
 
     override get model(): SModelRoot {
         return this.currentRoot;
@@ -123,13 +135,44 @@ export abstract class DiagramServerProxy extends ModelSource {
             if (!object.clientId || object.clientId === this.clientId) {
                 (object.action as any)[receivedFromServerProperty] = true;
                 this.logger.log(this, 'receiving', object);
-                this.actionDispatcher.dispatch(object.action).then(() => {
+                this.dispatchReceivedAction(object.action).then(() => {
                     this.storeNewModel(object.action);
                 });
             }
         } else {
             this.logger.error(this, 'received data is not an action message', object);
         }
+    }
+
+    /**
+     * Dispatch an action received from the server. If it carries a model that needs to be measured
+     * (see `getModelToMeasure`), the bounds are computed in a hidden rendering first. Actions are
+     * dispatched in the order they were received, even when an earlier one is still being measured.
+     */
+    protected dispatchReceivedAction(action: Action): Promise<void> {
+        const newRoot = this.getModelToMeasure(action);
+        if (newRoot) {
+            this.boundsComputations = this.boundsComputations
+                .then(() => this.computeBounds(newRoot))
+                .catch(error => this.logger.error(this, 'Failed to compute bounds', error));
+        }
+        return this.boundsComputations.then(() => this.actionDispatcher.dispatch(action));
+    }
+
+    /**
+     * Return the model carried by the given action if it needs to be measured: `microLayoutOnModelUpdate`
+     * is set and the server has not already received its bounds (in which case the revisions match).
+     */
+    protected getModelToMeasure(action: Action): SModelRoot | undefined {
+        if (!this.viewerOptions.microLayoutOnModelUpdate
+            || (action.kind !== SetModelAction.KIND && action.kind !== UpdateModelAction.KIND)) {
+            return undefined;
+        }
+        const newRoot = (action as SetModelAction | UpdateModelAction).newRoot;
+        if (newRoot && (newRoot.revision === undefined || newRoot.revision !== this.lastForwardedBoundsRevision)) {
+            return newRoot;
+        }
+        return undefined;
     }
 
     /**
@@ -172,8 +215,7 @@ export abstract class DiagramServerProxy extends ModelSource {
 
     protected handleRequestModel(action: RequestModelAction): boolean {
         const newOptions = {
-            needsClientLayout: this.viewerOptions.needsClientLayout,
-            needsServerLayout: this.viewerOptions.needsServerLayout,
+            microLayoutOnModelUpdate: this.viewerOptions.microLayoutOnModelUpdate,
             ...action.options
         };
         const newAction = {
@@ -185,11 +227,14 @@ export abstract class DiagramServerProxy extends ModelSource {
     }
 
     /**
-     * If the server requires to compute a layout, the computed bounds are forwarded. Otherwise they
-     * are applied to the current model locally and a model update is triggered.
+     * If the computed bounds answer a request of the server (which the server sends only when it has a
+     * layout engine), they are forwarded to the server. Otherwise they answer a `RequestBoundsAction` sent
+     * without `requestId` by a server that predates 2.0: they are applied to the current model locally and
+     * a model update is triggered.
      */
     protected handleComputedBounds(action: ComputedBoundsAction): boolean {
-        if (this.viewerOptions.needsServerLayout) {
+        if (isResponseAction(action)) {
+            this.lastForwardedBoundsRevision = action.revision;
             return true;
         } else {
             const root = this.currentRoot;
