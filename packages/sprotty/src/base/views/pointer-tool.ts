@@ -54,8 +54,7 @@ export class PointerTool implements IVNodePostprocessor {
     }
 
     protected handleEvent(methodName: PointerEventKind, model: SModelRootImpl, event: PointerEvent) {
-        // Capture events fall back to the root: the target may be a node removed from the DOM mid-drag.
-        const element = this.getTargetElement(model, event) ?? (isCaptureEvent(methodName) ? model : undefined);
+        const element = this.getTargetElement(model, event);
         if (!element) return;
         const actions = this.pointerListeners
             .map((listener) => listener[methodName](element, event))
@@ -113,10 +112,6 @@ export type PointerEventKind =
     | "pointerLeave"
     | "gotPointerCapture"
     | "lostPointerCapture";
-
-function isCaptureEvent(kind: PointerEventKind): boolean {
-    return kind === "gotPointerCapture" || kind === "lostPointerCapture";
-}
 
 export interface IPointerListener {
 
@@ -194,42 +189,51 @@ export class PointerListener implements IPointerListener {
 @injectable()
 export class PointerCaptureListener extends PointerListener {
 
-    protected capturedPointerIds = new Set<number>();
+    protected captures = new Map<number, { element: Element, root: Element }>();
+    protected readonly onLostCapture = (event: Event) => this.documentLostCapture(event as PointerEvent);
 
     override pointerDown(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
         if (this.shouldCapture(event)) {
             // Capture the hit element, not the root, so the compatibility mouse events keep their target.
             const element = this.getCaptureElement(event.target);
-            if (element) {
-                this.setCapture(element, event.pointerId);
-            }
-        }
-        return [];
-    }
-
-    override lostPointerCapture(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
-        // A captured element removed mid-drag drops the capture: re-capture on the root while pressed.
-        if (this.capturedPointerIds.has(event.pointerId) && event.buttons !== 0) {
             const root = this.getCaptureElement(event.currentTarget);
-            if (root) {
-                this.setCapture(root, event.pointerId);
+            if (element && root && this.setCapture(element, event.pointerId)) {
+                this.captures.set(event.pointerId, { element, root });
+                element.ownerDocument.addEventListener('lostpointercapture', this.onLostCapture);
             }
         }
         return [];
     }
 
     override pointerUp(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
-        this.releaseCapture(event);
+        this.releaseCapture(event.pointerId);
         return [];
     }
 
     override pointerCancel(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
-        this.releaseCapture(event);
+        this.releaseCapture(event.pointerId);
         return [];
     }
 
     protected shouldCapture(event: PointerEvent): boolean {
         return event.isPrimary && event.button === 0 && event.pointerType !== 'touch';
+    }
+
+    /**
+     * A captured element removed from the DOM mid-drag (e.g. culled by `ShapeView.isVisible`) loses
+     * the capture, and the browser fires `lostpointercapture` at the document. Only then re-capture on
+     * the root; a capture taken by another element (still connected) is left alone.
+     */
+    protected documentLostCapture(event: PointerEvent): void {
+        const capture = this.captures.get(event.pointerId);
+        if (!capture || capture.element.isConnected) {
+            return;
+        }
+        if (event.buttons !== 0 && this.setCapture(capture.root, event.pointerId)) {
+            capture.element = capture.root;
+        } else {
+            this.releaseCapture(event.pointerId);
+        }
     }
 
     protected getCaptureElement(target: EventTarget | null): Element | undefined {
@@ -242,26 +246,28 @@ export class PointerCaptureListener extends PointerListener {
         return undefined;
     }
 
-    protected setCapture(element: Element, pointerId: number): void {
+    protected setCapture(element: Element, pointerId: number): boolean {
         try {
             element.setPointerCapture(pointerId);
-            this.capturedPointerIds.add(pointerId);
+            return true;
         } catch {
-            // Ignore: the pointer may no longer be active.
+            return false; // The pointer is no longer active.
         }
     }
 
-    protected releaseCapture(event: PointerEvent): void {
-        this.capturedPointerIds.delete(event.pointerId);
-        const element = this.getCaptureElement(event.target);
-        if (element) {
-            try {
-                if (element.hasPointerCapture(event.pointerId)) {
-                    element.releasePointerCapture(event.pointerId);
-                }
-            } catch {
-                // Ignore: the capture may already be released.
-            }
+    protected releaseCapture(pointerId: number): void {
+        const capture = this.captures.get(pointerId);
+        if (!capture) {
+            return;
+        }
+        this.captures.delete(pointerId);
+        if (this.captures.size === 0) {
+            capture.root.ownerDocument.removeEventListener('lostpointercapture', this.onLostCapture);
+        }
+        try {
+            capture.element.releasePointerCapture(pointerId);
+        } catch {
+            // Ignore: the pointer is no longer active.
         }
     }
 }
