@@ -18,6 +18,7 @@ import {
     ELK,
     ElkExtendedEdge,
     ElkLabel,
+    ElkLayoutArguments,
     ElkNode,
     ElkPort,
     ElkPrimitiveEdge,
@@ -37,7 +38,7 @@ import { getBasicType, IModelLayoutEngine, Point, SCompartment, SEdge, SGraph, S
  */
 export class ElkLayoutEngine implements IModelLayoutEngine {
 
-    protected readonly elk: ELK;
+    protected readonly elk: ElkLayoutBackend;
 
     constructor(elkFactory: ElkFactory,
                 protected readonly filter: IElementFilter = new DefaultElementFilter(),
@@ -336,12 +337,19 @@ function isPrimitiveEdge(edge: unknown): edge is ElkPrimitiveEdge {
 }
 
 /**
+ * Layout and metadata methods shared by elkjs and the external ELK servers.
+ */
+export interface ElkLayoutBackend extends Pick<ELK, 'knownLayoutAlgorithms' | 'knownLayoutOptions' | 'knownLayoutCategories'> {
+    layout(graph: ElkNode, args?: ElkLayoutArguments): Promise<ElkNode>;
+}
+
+/**
  * Factory for ELK instances. Follow the elkjs package documentation on how to configure ELK
  * instances. For example, the bundled version can be used by importing the ELK constructor
  * from `"elkjs/lib/elk.bundled"`. For the webworker version, import the constructor from
  * `"elkjs/lib/elk-api"` and add the option `workerUrl: "elk/elk-worker.min.js"`.
  */
-export type ElkFactory = () => ELK;
+export type ElkFactory = () => ElkLayoutBackend;
 
 /**
  * Filter used to determine which model elements should be included in the automatic layout.

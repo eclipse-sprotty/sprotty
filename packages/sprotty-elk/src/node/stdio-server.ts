@@ -16,8 +16,9 @@
 
 import { spawn, ChildProcess } from 'child_process';
 import {
-    ELK, ElkLayoutAlgorithmDescription, ElkLayoutCategoryDescription, ElkLayoutOptionDescription, ElkNode
+    ElkLayoutAlgorithmDescription, ElkLayoutCategoryDescription, ElkLayoutOptionDescription, ElkNode
 } from 'elkjs';
+import type { ElkLayoutBackend } from '../elk-layout.js';
 import { applyLayoutData, findObjectEnd, isError, LayoutData, ParseState } from './layout-data.js';
 
 const DEFAULT_TIMEOUT = 10_000;
@@ -30,7 +31,7 @@ const DEFAULT_TIMEOUT = 10_000;
  * The `elk-server` application can be obtained here:
  * https://github.com/TypeFox/elk-server
  */
-export class StdioElkServer implements ELK {
+export class StdioElkServer implements ElkLayoutBackend {
 
     protected process?: ChildProcess;
     protected readonly commandPath: string;

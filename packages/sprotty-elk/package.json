@@ -22,7 +22,7 @@
     "directory": "packages/sprotty-elk"
   },
   "dependencies": {
-    "elkjs": "^0.8.2",
+    "elkjs": "^0.12.2",
     "sprotty-protocol": "^1.4.0"
   },
   "optionalDependencies": {
