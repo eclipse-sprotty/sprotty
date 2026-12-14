@@ -51,7 +51,7 @@ export abstract class SRoutableElementImpl extends SChildElementImpl {
     }
 }
 
-export const connectableFeature = Symbol.for('connectableFeature');
+export const connectableFeature = Symbol.for('sprotty.connectableFeature');
 
 /**
  * Feature extension interface for {@link connectableFeature}.

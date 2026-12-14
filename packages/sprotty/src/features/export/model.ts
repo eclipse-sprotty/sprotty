@@ -16,7 +16,7 @@
 
 import { SModelElementImpl } from '../../base/model/smodel.js';
 
-export const exportFeature = Symbol.for('exportFeature');
+export const exportFeature = Symbol.for('sprotty.exportFeature');
 
 export function isExportable(element: SModelElementImpl): boolean {
      return element.hasFeature(exportFeature);

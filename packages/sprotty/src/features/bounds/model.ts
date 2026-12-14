@@ -21,10 +21,10 @@ import { DOMHelper } from '../../base/views/dom-helper.js';
 import { ViewerOptions } from '../../base/views/viewer-options.js';
 import { getWindowScroll } from '../../utils/browser.js';
 
-export const boundsFeature = Symbol.for('boundsFeature');
-export const layoutContainerFeature = Symbol.for('layoutContainerFeature');
-export const layoutableChildFeature = Symbol.for('layoutableChildFeature');
-export const alignFeature = Symbol.for('alignFeature');
+export const boundsFeature = Symbol.for('sprotty.boundsFeature');
+export const layoutContainerFeature = Symbol.for('sprotty.layoutContainerFeature');
+export const layoutableChildFeature = Symbol.for('sprotty.layoutableChildFeature');
+export const alignFeature = Symbol.for('sprotty.alignFeature');
 
 /**
  * Model elements that implement this interface have a position and a size.

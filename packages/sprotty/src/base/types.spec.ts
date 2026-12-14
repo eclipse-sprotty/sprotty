@@ -27,9 +27,9 @@ import { TYPES } from './types.js';
  */
 describe('Symbol.for-based identities (#559)', () => {
     it('registers TYPES service identifiers in the global symbol registry', () => {
-        expect(Symbol.keyFor(TYPES.Action)).toBe('Action');
-        expect(Symbol.keyFor(TYPES.MouseListener)).toBe('MouseListener');
-        expect(TYPES.MouseListener).toBe(Symbol.for('MouseListener'));
+        expect(Symbol.keyFor(TYPES.Action)).toBe('sprotty.Action');
+        expect(Symbol.keyFor(TYPES.MouseListener)).toBe('sprotty.MouseListener');
+        expect(TYPES.MouseListener).toBe(Symbol.for('sprotty.MouseListener'));
     });
 
     it('preserves the historical keys of the context-menu identifiers', () => {
@@ -38,11 +38,11 @@ describe('Symbol.for-based identities (#559)', () => {
     });
 
     it('registers feature symbols so a re-derived lookup matches hasFeature', () => {
-        expect(Symbol.keyFor(boundsFeature)).toBe('boundsFeature');
+        expect(Symbol.keyFor(boundsFeature)).toBe('sprotty.boundsFeature');
 
         const element = new SModelElementImpl();
         element.features = new Set([boundsFeature]);
 
-        expect(element.hasFeature(Symbol.for('boundsFeature'))).toBe(true);
+        expect(element.hasFeature(Symbol.for('sprotty.boundsFeature'))).toBe(true);
     });
 });

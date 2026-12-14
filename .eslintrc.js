@@ -44,7 +44,7 @@ module.exports = {
             'error',
             {
                 'selector': "CallExpression[callee.name='Symbol']",
-                'message': "Use Symbol.for('name') instead of Symbol('name') so the value is shared across duplicate module instances (see #559)."
+                'message': "Use Symbol.for('<package>.name') instead of Symbol('name') so the value is shared across duplicate module instances (see #559)."
             }
         ],
         'no-return-await': 'error',

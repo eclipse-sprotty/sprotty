@@ -26,23 +26,23 @@ decorate(injectable(), ElkLayoutEnginePlain);
 export const ElkLayoutEngine = ElkLayoutEnginePlain;
 
 export type ElkFactory = ElkFactoryPlain;
-export const ElkFactory = Symbol.for('ElkFactory');
+export const ElkFactory = Symbol.for('sprotty-elk.ElkFactory');
 
 export type IElementFilter = IElementFilterPlain;
-export const IElementFilter = Symbol.for('IElementFilter');
+export const IElementFilter = Symbol.for('sprotty-elk.IElementFilter');
 decorate(injectable(), DefaultElementFilterPlain);
 export const DefaultElementFilter = DefaultElementFilterPlain;
 
 export type ILayoutConfigurator = ILayoutConfiguratorPlain;
-export const ILayoutConfigurator = Symbol.for('ILayoutConfigurator');
+export const ILayoutConfigurator = Symbol.for('sprotty-elk.ILayoutConfigurator');
 decorate(injectable(), DefaultLayoutConfiguratorPlain);
 export const DefaultLayoutConfigurator = DefaultLayoutConfiguratorPlain;
 
 export type ILayoutPreprocessor = ILayoutPreprocessorPlain;
-export const ILayoutPreprocessor = Symbol.for('ILayoutPreprocessor');
+export const ILayoutPreprocessor = Symbol.for('sprotty-elk.ILayoutPreprocessor');
 
 export type ILayoutPostprocessor = ILayoutPostprocessorPlain;
-export const ILayoutPostprocessor = Symbol.for('ILayoutPostprocessor');
+export const ILayoutPostprocessor = Symbol.for('sprotty-elk.ILayoutPostprocessor');
 
 /**
  * This dependency injection module adds the default bindings for the frontend integration of ELK.
