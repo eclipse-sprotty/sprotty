@@ -31,6 +31,17 @@ export function isViewport(element: SModelElementImpl): element is SModelRootImp
 }
 
 /**
+ * Determine whether the given viewport can be rendered: the scroll position is finite
+ * and the zoom is finite and greater than zero.
+ */
+export function isValidViewport(viewport: Viewport): boolean {
+    return Number.isFinite(viewport.scroll.x)
+        && Number.isFinite(viewport.scroll.y)
+        && Number.isFinite(viewport.zoom)
+        && viewport.zoom > 0;
+}
+
+/**
  * Apply limits to the given viewport.
  */
 export function limitViewport(viewport: Viewport,

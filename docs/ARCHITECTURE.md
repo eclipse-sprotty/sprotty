@@ -13,7 +13,7 @@ sprotty-protocol   (leaf — zero runtime deps; browser + Node)
       │          └────────┘
  sprotty-library (depends on sprotty + sprotty-protocol)
 
- generator-sprotty (isolated Yeoman generator, CommonJS, no sprotty deps)
+ generator-sprotty (isolated Yeoman generator, ESM, no sprotty deps)
  examples          (private workspace; depends on sprotty, sprotty-elk, sprotty-library)
 ```
 
@@ -33,7 +33,7 @@ Everything is driven by **actions** (plain serializable data). The cycle, all in
 
 Command base classes in `commands/command.ts` encode the semantics: `Command` (undoable), `MergeableCommand` (consecutive commands collapse into one undo step), `HiddenCommand` (renders to the hidden viewer only), `PopupCommand`, `SystemCommand` (transparent to user undo/redo), `ResetCommand` (clears all stacks), `ModelRequestCommand` (responds without changing the model).
 
-**The bounds round-trip** is the most distinctive flow: `RequestBoundsAction` → `RequestBoundsCommand` (a `HiddenCommand` with `blockUntil: ComputedBoundsAction`) → hidden render → `HiddenBoundsUpdater` reads `getBBox()` from the live hidden SVG, runs micro-layout (`Layouter`), dispatches `ComputedBoundsAction`. Client/server layout negotiation happens via `needsClientLayout` / `needsServerLayout`, which are set in `ViewerOptions` but travel to the server inside `RequestModelAction.options`.
+**The bounds round-trip** is the most distinctive flow: `RequestBoundsAction` → `RequestBoundsCommand` (a `HiddenCommand` with `blockUntil: ComputedBoundsAction`) → hidden render → `HiddenBoundsUpdater` reads `getBBox()` from the live hidden SVG, runs micro-layout (`Layouter`), dispatches `ComputedBoundsAction`. Client/server layout negotiation: `microLayoutOnModelUpdate` is set in `ViewerOptions` but travels to the server inside `RequestModelAction.options`; whether the server lays out is decided by whether it has a `ModelLayoutEngine`. Only a server with a layout engine requests bounds. `DiagramServerProxy` runs every request it receives from the server (an action with a `requestId`) through `IActionDispatcher.request()` and sends the response back, so `ComputedBoundsAction` reaches the server only as the answer to its own request. Every other model the server sends is measured by `DiagramServerProxy` before it is shown, as `LocalModelSource` does, except a model whose revision is the one of the bounds last sent to the server.
 
 *Why measure by rendering*: rendering to the DOM is the only way to get the real bounds of SVG content (text especially), and rendering visibly first causes flicker — hence the dedicated hidden viewer. The hidden div is hidden by zero size, deliberately *not* `display: none` (`.sprotty-hidden` in `css/sprotty.css`): the browser must actually render it or `getBBox()` has nothing to measure; a `revision` on `ComputedBoundsAction` guards against stale bounds from overlapping round-trips (design history: theia-ide/sprotty#48 and #171 — the pre-Eclipse tracker, rescued here because that repo is outside the org's control).
 
@@ -41,7 +41,7 @@ Command base classes in `commands/command.ts` encode the semantics: `Command` (u
 
 *Performance principle*: the bottleneck is DOM size and DOM patching, so default views return early for elements outside the viewport (`ShapeView`/`RoutableView.isVisible` — the origin of the convention in `AGENTS.md`; edge culling tests only the route's bounding box, by design), thunk views skip re-patching unchanged elements, and hidden rendering (SVG export, bounds measurement) must **not** skip invisible elements. Level-of-detail rendering is enabled by the framework but implemented by adopters. The reasons (SVG over canvas/WebGL, snabbdom, the rejected alternatives) and the large-model toolkit are in `docs/design-docs/rendering-and-performance.md`.
 
-*Input tools* are deliberately parallel: `MouseTool`, `TouchTool` (PR #475), and `PointerTool` (PR #488), all in `base/views/`. Touch gets its own `ITouchListener` interface so one listener class can implement both `IMouseListener` and `ITouchListener` and register for both; `PointerTool` is groundwork for pointer capture — the actual mouse→pointer listener switch is a breaking change deferred to v2.0 (`docs/exec-plans/active/v2-release.md`).
+*Input tools* are deliberately parallel: `MouseTool`, `TouchTool` (PR #475), and `PointerTool` (PR #488), all in `base/views/`. Touch gets its own `ITouchListener` interface so one listener class can implement both `IMouseListener` and `ITouchListener` and register for both; `PointerTool` hosts the default `PointerCaptureListener`, which sets pointer capture on mouse/pen drags so they survive leaving the canvas (#485) while the mouse listeners keep driving the drag logic — the actual mouse→pointer listener switch is a breaking change deferred to v2.0 (`docs/exec-plans/active/v2-release.md`).
 
 ## External vs internal model
 
@@ -105,7 +105,7 @@ The split is consciously modeled on LSP's smart-server/dumb-client pattern: the 
 Both halves are called "diagram server" — keep them apart:
 
 - **Server side**: `DiagramServer` (`packages/sprotty-protocol/src/diagram-server.ts`), one instance per client, constructed with `(dispatch, services)` where `DiagramServices` supplies `DiagramGenerator`, optional `ModelLayoutEngine`, optional `ServerActionHandlerRegistry`.
-- **Client side**: `ModelSource` implementations in `packages/sprotty/src/model-source/` — `LocalModelSource` (imperative facade, no server) and `DiagramServerProxy` / `WebSocketDiagramServerProxy` (forwards a fixed set of actions, marks inbound ones with `__receivedFromServer` to avoid echo).
+- **Client side**: `ModelSource` implementations in `packages/sprotty/src/model-source/` — `LocalModelSource` (imperative facade, no server) and `DiagramServerProxy` / `WebSocketDiagramServerProxy` (forwards a fixed set of actions and the responses to the server's requests, marks inbound ones with `__receivedFromServer` to avoid echo).
 - `modelSourceModule` deliberately does **not** bind `TYPES.ModelSource` — every app must choose one.
 
 ## Ecosystem and scope
@@ -126,7 +126,7 @@ For language-server scenarios the editing doctrine is text-first — the diagram
 2. The command or handler in `packages/sprotty/src/features/<feature>/` — commands need `static readonly KIND`, `@injectable()`, and `@inject(TYPES.Action)` in the constructor. A command that *subclasses* another command also needs `@injectFromBase()`, and any base-class constructor parameter that is not injected needs `@unmanaged()` (`features/viewport/center-fit.ts` shows both).
 3. `configureCommand` / `configureActionHandler` in that feature's `di.config.ts`.
 4. Re-export from `packages/sprotty/src/index.ts`; add the module to `loadDefaultModules` if it should be on by default.
-5. If servers must see it: `ServerActionHandlerRegistry` or a branch in `DiagramServer.handleAction`, plus forwarding registration in `DiagramServerProxy.initialize`.
+5. If servers must see it: `ServerActionHandlerRegistry` or a branch in `DiagramServer.handleAction`, plus forwarding registration in `DiagramServerProxy.initialize` (not needed for the response to a request sent by the server — the proxy returns it by itself).
 6. A co-located `*.spec.ts`.
 
 **A new model element type:** class with `DEFAULT_FEATURES` in `<feature>/model.ts` or `graph/sgraph.ts`; view in `views.tsx`; one `configureModelElement` line; protocol-side interface in `sprotty-protocol/src/model.ts` if serializable.
@@ -134,6 +134,8 @@ For language-server scenarios the editing doctrine is text-first — the diagram
 ## Gotchas
 
 - `blockUntil` deadlocks silently: `SetModelCommand` waits for `InitializeCanvasBoundsCommand`, `RequestBoundsCommand` waits for `ComputedBoundsAction`. If the DOM div is missing or layout flags are misconfigured, actions queue in `postponedActions` forever and the diagram just freezes.
+- `ViewerOptions.baseDiv` and `.hiddenDiv` must be unique per container. On its first render a viewer looks its div up by id and snabbdom replaces that element with the viewer's own, carrying the same id; later renders patch the replacement. A second container with the same id finds the first container's element and replaces it in turn, so the first container keeps rendering into — and measuring bounds on — a detached tree. `ModelViewer` warns only when the document (or shadow root) contains more than one element with the `baseDiv` id; containers sharing a single div, or sharing a `hiddenDiv`, get no warning.
+- Canvas bounds measured on a div with zero width or height (hidden, collapsed, or detached) make `FitToScreenAction` a no-op that logs a warning; `CenterAction` still applies.
 - A postprocessor bound only to `TYPES.IVNodePostprocessor` does not run during hidden or popup rendering — bounds computation needs `TYPES.HiddenVNodePostprocessor` too.
 - DI and feature symbols use `Symbol.for` with a package prefix (`sprotty.`, `sprotty-elk.`), so duplicate module copies share them without colliding with other libraries (#559); the four context-menu symbols keep their older unprefixed registry keys. Some registry keys don't match their `TYPES` property (`HiddenVNodePostprocessor: Symbol.for('sprotty.HiddenVNodeDecorator')`, `IAnchorComputer: Symbol.for('sprotty.IAnchor')`). Match on the *property*, never the registry key.
 - `CreateElementCommand` (`features/edit/create.ts`) is exported but not registered anywhere — apps must `configureCommand` it themselves or `CreateElementAction` hits "missing handler".

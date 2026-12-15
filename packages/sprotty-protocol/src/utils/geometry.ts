@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2017-2021 TypeFox and others.
+ * Copyright (c) 2017-2026 TypeFox and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -85,11 +85,11 @@ export namespace Point {
     /**
      * Computes the normalized vector from the vector given in `point`; that is, computing its unit vector.
      * @param {Point} point - Point representing the vector to be normalized
-     * @returns {Point} The normalized point
+     * @returns {Point} The normalized point, or the origin if `point` is the zero vector
      */
     export function normalize(point: Point): Point {
         const mag = magnitude(point);
-        if (mag === 0 || mag === 1) {
+        if (mag === 0) {
             return ORIGIN;
         }
         return {
@@ -173,7 +173,7 @@ export function angleOfPoint(p: Point): number {
 
 /**
  * Computes the angle in radians between the two given points (relative to the origin of the coordinate system).
- * The result is in the range [0, pi]. Returns NaN if the points are equal.
+ * The result is in the range [0, pi]. Returns NaN if either point is the origin.
  * @param {Point} a - First point
  * @param {Point} b - Second point
  */
@@ -182,7 +182,8 @@ export function angleBetweenPoints(a: Point, b: Point): number {
     if (isNaN(lengthProduct) || lengthProduct === 0)
         return NaN;
     const dotProduct = a.x * b.x + a.y * b.y;
-    return Math.acos(dotProduct / lengthProduct);
+    // Clamp: rounding can push the ratio slightly outside [-1, 1], where Math.acos returns NaN
+    return Math.acos(Math.max(-1, Math.min(1, dotProduct / lengthProduct)));
 }
 
 /**

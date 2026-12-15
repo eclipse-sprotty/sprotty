@@ -312,6 +312,14 @@
     opacity: 0.9;
 }
 
+/* Routing handles, created by the framework when an edge is selected. Sprotty styles these in
+   default-diagram.css, which this example cannot import: StyledEdgeView puts .sprotty-edge on the
+   <path> itself and paints it with SVG attributes, which that sheet's edge rule would override. */
+.sprotty-routing-handle {
+    fill: #66b;
+    stroke: none;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .header-title {

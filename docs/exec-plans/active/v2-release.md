@@ -6,7 +6,7 @@
 ## Decomposition
 
 - [x] ESM migration (#515, merged 2026-08-24 — recorded as ADR-0006).
-- [ ] Pointer-capture listener switch, so dragging survives leaving the canvas (#485): groundwork `PointerTool` landed in #488; the mouse→pointer listener switch itself was deferred to 2.0 as a breaking interaction change.
+- [ ] Mouse→pointer listener switch (#485): groundwork `PointerTool` landed in #488 and the non-breaking `PointerCaptureListener` (dragging survives leaving the canvas) landed with #485; the listener switch itself was deferred to 2.0 as a breaking interaction change.
 - [x] Inversify major upgrade (commit `313ad56`) — landed on **8**, not the 7 named in #489, which was superseded before this window; recorded as ADR-0007.
 - [ ] Widen the inversify range from `~8.2` to `^8` once the 8.x line settles — the tighter pin is deliberate and temporary (ADR-0007).
 - [ ] Re-evaluate the snabbdom `~3.5.1` pin — its rationale (pure-ESM snabbdom vs. CommonJS sprotty, #418) lapsed with the ESM migration (ADR-0006).
@@ -18,6 +18,7 @@
 - 2026-08-25: Plan created by rescuing the decisions parked in discussion #489, milestone 12, and the #488/#515 threads (AX design-history work).
 - 2026-08-27: Inversify item closed as done-on-8 and the range-widening follow-up split out, after the ADR-0007 record.
 - 2026-09-09: Deprecated-API sweep closed against #566 while working off the changelog backlog; the generator template's `sprotty: ^1.0.0` range still needs to move to `^2.0.0` at release.
+- 2026-12-03: `generator-sprotty` moved to `yeoman-generator` 10 and ESM to drop vulnerable `@octokit` packages (#594, #595), amending ADR-0006. Breaking for generator users: it now needs Node `^22.18.0 || >=24.11.0` and `yo` ≥ 5.0.0 — the generator's v2.0.0 changelog must call this out at release.
 
 ## Decision log
 

@@ -16,8 +16,9 @@
 
 import { Socket } from 'net';
 import {
-    ELK, ElkLayoutAlgorithmDescription, ElkLayoutCategoryDescription, ElkLayoutOptionDescription, ElkNode
-} from 'elkjs/lib/elk-api.js';
+    ElkLayoutAlgorithmDescription, ElkLayoutCategoryDescription, ElkLayoutOptionDescription, ElkNode
+} from 'elkjs';
+import type { ElkLayoutBackend } from '../elk-layout.js';
 import { applyLayoutData, findObjectEnd, isError, LayoutData, ParseState } from './layout-data.js';
 
 const DEFAULT_PORT = 5008;
@@ -31,7 +32,7 @@ const DEFAULT_TIMEOUT = 10_000;
  * The `elk-server` application can be obtained here:
  * https://github.com/TypeFox/elk-server
  */
-export class SocketElkServer implements ELK {
+export class SocketElkServer implements ElkLayoutBackend {
 
     protected socket?: Socket;
     protected readonly port: number;
