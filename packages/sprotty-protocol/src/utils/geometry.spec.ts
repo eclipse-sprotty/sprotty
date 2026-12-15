@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2017-2021 TypeFox and others.
+ * Copyright (c) 2017-2026 TypeFox and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -38,6 +38,25 @@ describe('Point', () => {
             expect(Point.manhattanDistance({x: 0, y: 0}, {x: 3, y: 4})).to.equal(7);
         });
     });
+
+    describe('normalize', () => {
+        it('returns unit vectors unchanged', () => {
+            expect(Point.normalize({ x: 1, y: 0 })).to.deep.equal({ x: 1, y: 0 });
+            expect(Point.normalize({ x: 0.6, y: 0.8 })).to.deep.equal({ x: 0.6, y: 0.8 });
+        });
+        it('scales other vectors to unit length', () => {
+            expect(Point.normalize({ x: 3, y: 4 })).to.deep.equal({ x: 0.6, y: 0.8 });
+        });
+        it('returns the origin for the zero vector', () => {
+            expect(Point.normalize(Point.ORIGIN)).to.deep.equal(Point.ORIGIN);
+        });
+    });
+
+    describe('shiftTowards', () => {
+        it('shifts when the reference point is at distance 1', () => {
+            expect(Point.shiftTowards({ x: 10, y: 10 }, { x: 10, y: 11 }, 5)).to.deep.equal({ x: 10, y: 15 });
+        });
+    });
 });
 
 describe('Bounds', () => {
@@ -64,5 +83,9 @@ describe('angleBetweenPoints', () => {
     it('computes a 180° angle correctly', () => {
         expect(angleBetweenPoints({ x: 2, y: 0 }, { x: -3, y: 0 })).to.equal(Math.PI);
         expect(angleBetweenPoints({ x: 0, y: 2 }, { x: 0, y: -3 })).to.equal(Math.PI);
+    });
+    it('handles collinear vectors with floating-point rounding', () => {
+        expect(angleBetweenPoints({ x: 1, y: 2 }, { x: 0.7, y: 1.4 })).to.equal(0);
+        expect(angleBetweenPoints({ x: 1, y: 2 }, { x: -0.7, y: -1.4 })).to.equal(Math.PI);
     });
 });
