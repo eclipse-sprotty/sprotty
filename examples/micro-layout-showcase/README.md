@@ -89,7 +89,7 @@ This example demonstrates the micro-layout concepts in Sprotty, showing how to a
 
 ```typescript
 // Essential: client-side layout, which createSprottyDiagram enables by default
-// (needsClientLayout: true) and micro-layout requires
+// (microLayoutOnModelUpdate: true) and micro-layout requires
 createSprottyDiagram({
     logLevel: LogLevel.log,
     elements: {

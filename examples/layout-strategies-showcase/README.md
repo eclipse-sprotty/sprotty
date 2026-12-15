@@ -84,7 +84,7 @@ default `edge` view with `LayoutEdgeView`.
 
 ```typescript
 client: () => ({
-    // needsClientLayout: true and needsServerLayout: false are the defaults
+    // microLayoutOnModelUpdate: true is the default, and no layout engine is bound
     logLevel: LogLevel.log,
     elements: {
         'node:client': { view: ClientLayoutNodeView },
@@ -115,10 +115,9 @@ function elkLayoutEngineModule(configurator: typeof DefaultLayoutConfigurator): 
 }
 
 server: () => ({
-    // Enable server layout only
+    // Layout engine only: ELK runs because it is bound through `modules`
     viewerOptions: {
-        needsClientLayout: false,
-        needsServerLayout: true
+        microLayoutOnModelUpdate: false
     },
     logLevel: LogLevel.log,
     modules: [elkLayoutEngineModule(ServerLayoutConfigurator)],
@@ -133,11 +132,8 @@ server: () => ({
 
 ```typescript
 hybrid: () => ({
-    // Enable both layout types: client layout (the default) for micro-layout,
-    // server layout for macro-layout
-    viewerOptions: {
-        needsServerLayout: true
-    },
+    // Micro-layout (the default) first, then ELK (bound through `modules`) positions
+    // the nodes using the measured bounds
     logLevel: LogLevel.log,
     modules: [elkLayoutEngineModule(HybridLayoutConfigurator)],
     elements: {

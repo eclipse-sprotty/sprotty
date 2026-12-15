@@ -37,7 +37,7 @@ export default (nodeCreator: (point?: Point) => void) => {
 
     return createSprottyDiagram({
         viewerOptions: {
-            needsClientLayout: false
+            microLayoutOnModelUpdate: false
         },
         logLevel: LogLevel.log,
         modules: [circlegraphModule],

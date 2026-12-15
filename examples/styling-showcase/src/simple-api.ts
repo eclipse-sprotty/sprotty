@@ -26,7 +26,7 @@ export default () => {
 
     return createSprottyDiagram({
         viewerOptions: {
-            needsClientLayout: false
+            microLayoutOnModelUpdate: false
         },
         logLevel: LogLevel.log,
         elements: {

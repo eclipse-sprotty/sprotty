@@ -28,8 +28,7 @@ export default (containerId: string) => {
     return createSprottyDiagram({
         modelSource: WebSocketDiagramServerProxy,
         viewerOptions: {
-            needsClientLayout: false,
-            needsServerLayout: true,
+            microLayoutOnModelUpdate: false,
             baseDiv: containerId
         },
         logLevel: LogLevel.log

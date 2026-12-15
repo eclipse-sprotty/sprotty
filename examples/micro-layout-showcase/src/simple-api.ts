@@ -29,7 +29,7 @@ export default () => {
     require('sprotty/css/sprotty.css');
     require('../css/diagram.css');
 
-    // CRITICAL: micro-layout needs client-side layout, which is the default `needsClientLayout: true`
+    // CRITICAL: micro-layout needs client-side layout, which is the default `microLayoutOnModelUpdate: true`
     return createSprottyDiagram({
         logLevel: LogLevel.log,
         elements: {

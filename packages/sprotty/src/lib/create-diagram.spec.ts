@@ -108,7 +108,7 @@ describe('createSprottyDiagram', () => {
         it('leaves the framework viewer options untouched', () => {
             const options = createSprottyDiagram().container.get<ViewerOptions>(TYPES.ViewerOptions);
             expect(options.baseDiv).to.equal('sprotty');
-            expect(options.needsClientLayout).to.equal(true);
+            expect(options.microLayoutOnModelUpdate).to.equal(true);
         });
 
         it('leaves the framework command stack options untouched', () => {
@@ -220,11 +220,11 @@ describe('createSprottyDiagram', () => {
 
         it('merges over the framework defaults rather than replacing them', () => {
             const diagram = createSprottyDiagram({
-                viewerOptions: { baseDiv: 'my-diagram', needsClientLayout: false }
+                viewerOptions: { baseDiv: 'my-diagram', microLayoutOnModelUpdate: false }
             });
             const options = diagram.container.get<ViewerOptions>(TYPES.ViewerOptions);
             expect(options.baseDiv).to.equal('my-diagram');
-            expect(options.needsClientLayout).to.equal(false);
+            expect(options.microLayoutOnModelUpdate).to.equal(false);
             expect(options.hiddenDiv).to.equal('sprotty-hidden');
         });
     });

@@ -125,7 +125,7 @@ function elkLayoutEngineModule(configurator: typeof DefaultLayoutConfigurator): 
  */
 const strategyOptions: Record<'client' | 'server' | 'hybrid', () => SprottyDiagramOptions> = {
 
-    // Client-only layout: `needsClientLayout: true, needsServerLayout: false` are the defaults
+    // Client-only layout: `microLayoutOnModelUpdate: true` is the default, and no layout engine is bound
     client: () => ({
         logLevel: LogLevel.log,
         elements: {
@@ -146,8 +146,7 @@ const strategyOptions: Record<'client' | 'server' | 'hybrid', () => SprottyDiagr
     // Server-only layout
     server: () => ({
         viewerOptions: {
-            needsClientLayout: false,
-            needsServerLayout: true
+            microLayoutOnModelUpdate: false
         },
         logLevel: LogLevel.log,
         modules: [elkLayoutEngineModule(ServerLayoutConfigurator)],
@@ -160,9 +159,6 @@ const strategyOptions: Record<'client' | 'server' | 'hybrid', () => SprottyDiagr
     // Hybrid layout: client layout (the default) for the node contents, server layout for positions
     // Note: Same registrations as client layout since hybrid uses same rich content structure
     hybrid: () => ({
-        viewerOptions: {
-            needsServerLayout: true
-        },
         logLevel: LogLevel.log,
         modules: [elkLayoutEngineModule(HybridLayoutConfigurator)],
         elements: {
