@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2017-2018 TypeFox and others.
+ * Copyright (c) 2017-2026 TypeFox and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -39,7 +39,7 @@ import { SetModelCommand } from "./features/set-model";
 import { UIExtensionRegistry, SetUIExtensionVisibilityCommand } from "./ui-extensions/ui-extension-registry";
 import { DefaultDiagramLocker } from "./actions/diagram-locker";
 import { TouchTool } from "./views/touch-tool";
-import { PointerTool } from "./views/pointer-tool";
+import { PointerCaptureListener, PointerTool } from "./views/pointer-tool";
 
 const defaultContainerModule = new ContainerModule((bind, _unbind, isBound) => {
     // Logging ---------------------------------------------
@@ -138,6 +138,8 @@ const defaultContainerModule = new ContainerModule((bind, _unbind, isBound) => {
     bind(TYPES.IVNodePostprocessor).toService(MouseTool);
     bind(PointerTool).toSelf().inSingletonScope();
     bind(TYPES.IVNodePostprocessor).toService(PointerTool);
+    bind(PointerCaptureListener).toSelf().inSingletonScope();
+    bind(TYPES.IPointerListener).toService(PointerCaptureListener);
     bind(TouchTool).toSelf().inSingletonScope();
     bind(TYPES.IVNodePostprocessor).toService(TouchTool);
     bind(KeyTool).toSelf().inSingletonScope();

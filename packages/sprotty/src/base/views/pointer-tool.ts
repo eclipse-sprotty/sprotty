@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2025 TypeFox and others.
+ * Copyright (c) 2025-2026 TypeFox and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -179,4 +179,97 @@ export class PointerListener implements IPointerListener {
         return [];
     }
 
+}
+
+/**
+ * Captures the pointer on mouse/pen presses so drags continue outside the canvas (#485).
+ * Produces no actions; the mouse listeners keep handling the drag. Touch is never captured,
+ * as `TouchTool` relies on the browser's implicit touch capture.
+ */
+@injectable()
+export class PointerCaptureListener extends PointerListener {
+
+    protected captures = new Map<number, { element: Element, root: Element }>();
+    protected readonly onLostCapture = (event: Event) => this.recaptureIfDetached(event as PointerEvent);
+
+    override pointerDown(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
+        if (this.shouldCapture(event)) {
+            // Capture the hit element, not the root, so the compatibility mouse events keep their target.
+            const element = this.getCaptureElement(event.target);
+            const root = this.getCaptureElement(event.currentTarget);
+            if (element && root && this.setCapture(element, event.pointerId)) {
+                this.captures.set(event.pointerId, { element, root });
+                element.ownerDocument.addEventListener('lostpointercapture', this.onLostCapture);
+            }
+        }
+        return [];
+    }
+
+    override pointerUp(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
+        this.releaseCapture(event.pointerId);
+        return [];
+    }
+
+    override pointerCancel(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
+        this.releaseCapture(event.pointerId);
+        return [];
+    }
+
+    protected shouldCapture(event: PointerEvent): boolean {
+        return event.isPrimary && event.button === 0 && event.pointerType !== 'touch';
+    }
+
+    /**
+     * A captured element that leaves the DOM mid-drag, even briefly (moved by `BringToFront`, culled by
+     * `ShapeView.isVisible`), loses the capture, and the browser fires `lostpointercapture` at the document.
+     * Only then re-capture: on the element if it is back, else on the root. A capture taken by another
+     * element is fired at our element and left alone.
+     */
+    protected recaptureIfDetached(event: PointerEvent): void {
+        const capture = this.captures.get(event.pointerId);
+        if (!capture || event.target === capture.element) {
+            return;
+        }
+        const element = capture.element.isConnected ? capture.element : capture.root;
+        if (event.buttons !== 0 && this.setCapture(element, event.pointerId)) {
+            capture.element = element;
+        } else {
+            this.releaseCapture(event.pointerId);
+        }
+    }
+
+    protected getCaptureElement(target: EventTarget | null): Element | undefined {
+        if (target instanceof Element) {
+            return target;
+        }
+        if (target instanceof Node && target.parentElement) {
+            return target.parentElement;
+        }
+        return undefined;
+    }
+
+    protected setCapture(element: Element, pointerId: number): boolean {
+        try {
+            element.setPointerCapture(pointerId);
+            return true;
+        } catch {
+            return false; // The pointer is no longer active.
+        }
+    }
+
+    protected releaseCapture(pointerId: number): void {
+        const capture = this.captures.get(pointerId);
+        if (!capture) {
+            return;
+        }
+        this.captures.delete(pointerId);
+        if (this.captures.size === 0) {
+            capture.root.ownerDocument.removeEventListener('lostpointercapture', this.onLostCapture);
+        }
+        try {
+            capture.element.releasePointerCapture(pointerId);
+        } catch {
+            // Ignore: the pointer is no longer active.
+        }
+    }
 }
