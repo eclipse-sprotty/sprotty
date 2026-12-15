@@ -161,6 +161,12 @@ export class ModelViewer implements IViewer {
                 placeholder = document.getElementById(this.options.baseDiv);
             }
             if (placeholder !== null) {
+                const searchRoot = placeholder.getRootNode() as Document | ShadowRoot;
+                const sameId = Array.from(searchRoot.querySelectorAll('[id]')).filter(element => element.id === this.options.baseDiv);
+                if (sameId.length > 1) {
+                    this.logger.warn(this, `${sameId.length} elements have the id '${this.options.baseDiv}': the diagram may be rendered into the wrong one. `
+                        + 'Each diagram needs a unique baseDiv.');
+                }
                 if (typeof window !== 'undefined') {
                     window.addEventListener('resize', () => {
                         this.onWindowResize(newVDOM);

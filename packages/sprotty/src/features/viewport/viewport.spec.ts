@@ -18,10 +18,10 @@ import 'reflect-metadata';
 import { expect, describe, it } from 'vitest';
 import { Container } from 'inversify';
 import { TYPES } from '../../base/types';
-import { ConsoleLogger } from '../../utils/logging';
+import { ConsoleLogger, ILogger, LogLevel } from '../../utils/logging';
 import { AnimationFrameSyncer } from '../../base/animations/animation-frame-syncer';
 import { CommandExecutionContext } from '../../base/commands/command';
-import { SetViewportCommand } from './viewport';
+import { SetViewportCommand, ViewportAnimation } from './viewport';
 import { ViewportRootElementImpl } from './viewport-root';
 import defaultModule from '../../base/di.config';
 import { SetViewportAction, Viewport, almostEquals } from 'sprotty-protocol';
@@ -76,4 +76,106 @@ describe('BoundsAwareViewportCommand', () => {
         expect(viewport.scroll).deep.equals(newViewportData.scroll);
     });
 
+});
+
+class RecordingLogger implements ILogger {
+    logLevel = LogLevel.log;
+    readonly warnings: string[] = [];
+    error(): void {}
+    warn(thisArg: any, message: string): void {
+        this.warnings.push(message);
+    }
+    info(): void {}
+    log(): void {}
+}
+
+describe('Viewport changes with non-finite values', () => {
+    const container = new Container();
+    container.load(defaultModule);
+    registerModelElement(container, 'graph', SGraphImpl);
+    const modelFactory = container.get<IModelFactory>(TYPES.IModelFactory);
+
+    function createContext(viewport: Viewport): CommandExecutionContext & { logger: RecordingLogger } {
+        const root = modelFactory.createRoot({ id: 'graph', type: 'graph', children: [] }) as ViewportRootElementImpl;
+        root.scroll = viewport.scroll;
+        root.zoom = viewport.zoom;
+        return {
+            root,
+            modelFactory,
+            duration: 0,
+            modelChanged: undefined!,
+            logger: new RecordingLogger(),
+            syncer: new AnimationFrameSyncer()
+        };
+    }
+
+    const validViewport: Viewport = { scroll: { x: 10, y: 20 }, zoom: 2 };
+    const invalidViewports: Viewport[] = [
+        { scroll: { x: NaN, y: 0 }, zoom: 1 },
+        { scroll: { x: 0, y: 0 }, zoom: NaN }
+    ];
+
+    for (const invalid of invalidViewports) {
+        it(`SetViewportCommand ignores ${JSON.stringify(invalid, (k, v) => Number.isNaN(v) ? 'NaN' : v)} and warns`, () => {
+            const context = createContext(validViewport);
+            const cmd = new SetViewportCommand(SetViewportAction.create('graph', invalid, { animate: false }));
+            (cmd as any).viewerOptions = container.get(TYPES.ViewerOptions);
+            const root = context.root as ViewportRootElementImpl;
+
+            cmd.execute(context);
+            expect(root.scroll).toEqual(validViewport.scroll);
+            expect(root.zoom).toBe(validViewport.zoom);
+            expect(context.logger.warnings).toHaveLength(1);
+
+            cmd.undo(context);
+            cmd.redo(context);
+            expect(root.scroll).toEqual(validViewport.scroll);
+            expect(root.zoom).toBe(validViewport.zoom);
+        });
+    }
+
+    // Like CommandStack: execute the new command, then merge it into the previous one
+    function executeAndMerge(context: CommandExecutionContext, first: Viewport, second: Viewport): SetViewportCommand {
+        const [cmd1, cmd2] = [first, second].map(viewport => {
+            const cmd = new SetViewportCommand(SetViewportAction.create('graph', viewport, { animate: false }));
+            (cmd as any).viewerOptions = container.get(TYPES.ViewerOptions);
+            return cmd;
+        });
+        cmd1.execute(context);
+        cmd2.execute(context);
+        expect(cmd1.merge(cmd2, context)).toBe(true);
+        return cmd1;
+    }
+
+    const initialViewport: Viewport = { scroll: { x: 0, y: 0 }, zoom: 1 };
+
+    for (const [label, first, second] of [
+        ['an ignored change into a valid one', validViewport, invalidViewports[0]],
+        ['a valid change into an ignored one', invalidViewports[0], validViewport]
+    ] as const) {
+        it(`SetViewportCommand merging ${label} keeps the valid change, and undo restores the initial viewport`, () => {
+            const context = createContext(initialViewport);
+            const root = context.root as ViewportRootElementImpl;
+            const merged = executeAndMerge(context, first, second);
+            expect({ scroll: root.scroll, zoom: root.zoom }).toEqual(validViewport);
+
+            merged.undo(context);
+            expect({ scroll: root.scroll, zoom: root.zoom }).toEqual(initialViewport);
+            merged.redo(context);
+            expect({ scroll: root.scroll, zoom: root.zoom }).toEqual(validViewport);
+        });
+    }
+
+    it('ViewportAnimation from a non-finite viewport applies the new viewport right away', () => {
+        const brokenViewport: Viewport = { scroll: { x: NaN, y: -100_000 }, zoom: 0.01 };
+        const context = createContext(brokenViewport);
+        const root = context.root as ViewportRootElementImpl;
+        const animation = new ViewportAnimation(root, brokenViewport, validViewport, context);
+
+        for (const t of [0, 0.5, 1]) {
+            animation.tween(t, context);
+            expect(root.scroll).toEqual(validViewport.scroll);
+            expect(root.zoom).toBe(validViewport.zoom);
+        }
+    });
 });
