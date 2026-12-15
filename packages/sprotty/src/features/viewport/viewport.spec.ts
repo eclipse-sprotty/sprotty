@@ -133,6 +133,38 @@ describe('Viewport changes with non-finite values', () => {
         });
     }
 
+    // Like CommandStack: execute the new command, then merge it into the previous one
+    function executeAndMerge(context: CommandExecutionContext, first: Viewport, second: Viewport): SetViewportCommand {
+        const [cmd1, cmd2] = [first, second].map(viewport => {
+            const cmd = new SetViewportCommand(SetViewportAction.create('graph', viewport, { animate: false }));
+            (cmd as any).viewerOptions = container.get(TYPES.ViewerOptions);
+            return cmd;
+        });
+        cmd1.execute(context);
+        cmd2.execute(context);
+        expect(cmd1.merge(cmd2, context)).toBe(true);
+        return cmd1;
+    }
+
+    const initialViewport: Viewport = { scroll: { x: 0, y: 0 }, zoom: 1 };
+
+    for (const [label, first, second] of [
+        ['an ignored change into a valid one', validViewport, invalidViewports[0]],
+        ['a valid change into an ignored one', invalidViewports[0], validViewport]
+    ] as const) {
+        it(`SetViewportCommand merging ${label} keeps the valid change, and undo restores the initial viewport`, () => {
+            const context = createContext(initialViewport);
+            const root = context.root as ViewportRootElementImpl;
+            const merged = executeAndMerge(context, first, second);
+            expect({ scroll: root.scroll, zoom: root.zoom }).toEqual(validViewport);
+
+            merged.undo(context);
+            expect({ scroll: root.scroll, zoom: root.zoom }).toEqual(initialViewport);
+            merged.redo(context);
+            expect({ scroll: root.scroll, zoom: root.zoom }).toEqual(validViewport);
+        });
+    }
+
     it('ViewportAnimation from a non-finite viewport applies the new viewport right away', () => {
         const brokenViewport: Viewport = { scroll: { x: NaN, y: -100_000 }, zoom: 0.01 };
         const context = createContext(brokenViewport);

@@ -97,6 +97,17 @@ describe('FitToScreenCommand and CenterCommand', () => {
         });
     }
 
+    it('skips an animated fit on a zero-size canvas without starting an animation', () => {
+        const context = createContext({ x: 0, y: 0, width: 0, height: 600 });
+        const command = new FitToScreenCommand(FitToScreenAction.create([], { animate: true }));
+        (command as any).viewerOptions = container.get(TYPES.ViewerOptions);
+        expect(command.execute(context)).toBe(context.root);
+        const root = context.root as ViewportRootElementImpl;
+        expect(root.zoom).toBe(1);
+        expect(root.scroll).toEqual({ x: 0, y: 0 });
+        expect(context.logger.warnings).toHaveLength(1);
+    });
+
     it('ignores a non-finite viewport computed by a subclass', () => {
         // inject-from-base: exempt — constructed with `new` in this test, never resolved by a container
         class NaNFitCommand extends FitToScreenCommand {

@@ -180,12 +180,13 @@ export class FitToScreenCommand extends BoundsAwareViewportCommand {
         if (this.hasZeroArea(context.root.canvasBounds)) {
             context.logger.warn(this, `Fit to screen skipped: the canvas '${this.viewerOptions.baseDiv}' has zero width or height`,
                 context.root.canvasBounds);
+            return context.root;
         }
         return super.execute(context);
     }
 
     getNewViewport(bounds: Bounds, model: SModelRootImpl): Viewport | undefined {
-        if (!Dimension.isValid(model.canvasBounds) || this.hasZeroArea(model.canvasBounds)) {
+        if (!Dimension.isValid(model.canvasBounds)) {
             return undefined;
         }
         const c = Bounds.center(bounds);
