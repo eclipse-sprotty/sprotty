@@ -15,9 +15,7 @@
  ********************************************************************************/
 
 import { expect, describe, it } from 'vitest';
-import {
-    Action, ComputedBoundsAction, RejectAction, RequestBoundsAction, RequestModelAction, SetModelAction, UpdateModelAction
-} from './actions.js';
+import { Action, ComputedBoundsAction, RequestBoundsAction, RequestModelAction, SetModelAction } from './actions.js';
 import { DiagramServer } from './diagram-server.js';
 import { BoundsAware, SModelRoot } from './model.js';
 import { ServerActionHandler, ServerActionHandlerRegistry } from './action-handler.js';
@@ -173,17 +171,8 @@ describe('DiagramServer', () => {
         });
     });
 
-    /**
-     * Creates a server whose layout engine finishes a layout only when the corresponding entry of
-     * `finishLayout` is called. The engine returns a copy of the model without a revision.
-     */
-    function createServerWithPendingLayouts(): {
-        server: DiagramServer,
-        dispatched: Action[],
-        finishLayout: Array<() => void>
-    } {
+    it('keeps the revision of a model that the layout engine returns as a new object', async () => {
         const dispatched: Action[] = [];
-        const finishLayout: Array<() => void> = [];
         const server = new DiagramServer(
             async a => {
                 dispatched.push(a);
@@ -192,68 +181,17 @@ describe('DiagramServer', () => {
                 generate: () => ({ type: 'root', id: 'root' })
             },
             ModelLayoutEngine: {
-                layout: model => new Promise<SModelRoot>(resolve => {
-                    finishLayout.push(() => resolve({ ...model, revision: undefined }));
-                })
+                layout: model => ({ ...model, revision: undefined })
             }
         });
-        return { server, dispatched, finishLayout };
-    }
-
-    function requestModel(requestId: string): RequestModelAction {
-        return { kind: RequestModelAction.KIND, options: { microLayoutOnModelUpdate: false }, requestId };
-    }
-
-    it('does not send a model that was replaced while the layout engine was running', async () => {
-        const { server, dispatched, finishLayout } = createServerWithPendingLayouts();
-        server.accept(requestModel(''));
-        await condition(() => finishLayout.length === 1);
-        const replaced = server.updateModel({ type: 'root', id: 'root' });
-        const current = server.updateModel({ type: 'root', id: 'root' });
-        finishLayout.forEach(finish => finish());
-        await Promise.all([replaced, current]);
-        expect(dispatched.map(a => [a.kind, (a as SetModelAction).newRoot.revision])).to.deep.equal([
-            [SetModelAction.KIND, 3]
-        ]);
-    });
-
-    it('answers a model request even if its model was replaced while the layout engine was running', async () => {
-        const { server, dispatched, finishLayout } = createServerWithPendingLayouts();
-        server.accept(requestModel('req1'));
-        await condition(() => finishLayout.length === 1);
-        const current = server.updateModel({ type: 'root', id: 'root' });
-        finishLayout[0]();
-        await condition(() => dispatched.length === 1);
-        finishLayout[1]();
-        await current;
-        expect(dispatched.map(a => [a.kind, (a as SetModelAction).newRoot.revision])).to.deep.equal([
-            [SetModelAction.KIND, 1],
-            [UpdateModelAction.KIND, 2]
-        ]);
-        expect((dispatched[0] as SetModelAction).responseId).to.equal('req1');
-    });
-
-    it('rejects a model request instead of sending its model after a newer one', async () => {
-        const { server, dispatched, finishLayout } = createServerWithPendingLayouts();
-        server.accept(requestModel('req1'));
-        await condition(() => finishLayout.length === 1);
-        const current = server.updateModel({ type: 'root', id: 'root' });
-        // the layout of the newer model finishes first
-        finishLayout[1]();
-        await current;
-        finishLayout[0]();
-        await condition(() => dispatched.length === 2);
-        expect(dispatched.map(a => a.kind)).to.deep.equal([SetModelAction.KIND, RejectAction.KIND]);
-        expect((dispatched[0] as SetModelAction).newRoot.revision).to.equal(2);
-        expect((dispatched[1] as RejectAction).responseId).to.equal('req1');
-    });
-
-    it('keeps the revision of a model that the layout engine returns as a new object', async () => {
-        const { server, dispatched, finishLayout } = createServerWithPendingLayouts();
-        server.accept(requestModel(''));
-        await condition(() => finishLayout.length === 1);
-        finishLayout[0]();
-        await condition(() => dispatched.length === 1);
+        await server.accept(<RequestModelAction>{
+            kind: RequestModelAction.KIND,
+            options: {
+                microLayoutOnModelUpdate: false
+            },
+            requestId: ''
+        });
+        expect(dispatched).to.have.lengthOf(1);
         expect((dispatched[0] as SetModelAction).newRoot.revision).to.equal(1);
     });
 

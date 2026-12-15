@@ -32,7 +32,6 @@ export class DiagramServer {
 
     readonly state: DiagramState & {
         lastSubmittedModelType?: string
-        lastSubmittedRevision?: number
     } = {
         currentRoot: {
             type: 'NONE',
@@ -211,28 +210,10 @@ export class DiagramServer {
         }
         if (this.layoutEngine) {
             newRoot = await this.layoutEngine.layout(newRoot);
-            if (revision !== this.state.revision) {
-                // The model was replaced while the layout engine was running. The newer model is submitted
-                // on its own, so this one is sent only if a request of the client is waiting for it.
-                const answersRequest = cause !== undefined && cause.kind === RequestModelAction.KIND
-                    && !!(cause as RequestModelAction).requestId;
-                if (!answersRequest) {
-                    return;
-                }
-                const lastSubmittedRevision = this.state.lastSubmittedRevision;
-                if (lastSubmittedRevision !== undefined && lastSubmittedRevision > revision) {
-                    // The newer model was sent already, and an outdated model must not follow it.
-                    this.rejectRemoteRequest(cause, new Error(`Model revision is outdated: ${revision}`));
-                    return;
-                }
-            }
             // The client recognizes by the revision whether it has measured this model already,
             // so the revision must not get lost if the layout engine returns a new object.
             newRoot.revision = revision;
         }
-        // Set before the model is dispatched: a model that finishes its layout during the dispatch
-        // must already see this one as sent.
-        this.state.lastSubmittedRevision = revision;
         const modelType = newRoot.type;
         if (cause && cause.kind === RequestModelAction.KIND) {
             const requestId = (cause as RequestModelAction).requestId;
