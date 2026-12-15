@@ -22,7 +22,7 @@ import { ModelRequestCommand } from '../../base/commands/request-command.js';
 import { SModelElementImpl, SModelRootImpl } from '../../base/model/smodel.js';
 import { TYPES } from '../../base/types.js';
 import { ViewerOptions } from '../../base/views/viewer-options.js';
-import { isViewport, limitViewport } from './model.js';
+import { isValidViewport, isViewport, limitViewport } from './model.js';
 
 @injectable()
 export class SetViewportCommand extends MergeableCommand {
@@ -49,6 +49,12 @@ export class SetViewportCommand extends MergeableCommand {
             };
             const { zoomLimits, horizontalScrollLimits, verticalScrollLimits } = this.viewerOptions;
             this.newViewport = limitViewport(this.newViewport, model.canvasBounds, horizontalScrollLimits, verticalScrollLimits, zoomLimits);
+            if (!isValidViewport(this.newViewport)) {
+                context.logger.warn(this, 'Viewport change ignored: scroll and zoom must be finite and zoom greater than 0', this.newViewport);
+                // Keep undo, redo and merge harmless by turning this command into a no-op
+                this.newViewport = this.oldViewport;
+                return context.root;
+            }
             return this.setViewport(element, this.oldViewport, this.newViewport, context);
         }
         return context.root;
@@ -121,6 +127,12 @@ export class ViewportAnimation extends Animation {
     }
 
     tween(t: number, context: CommandExecutionContext): SModelRootImpl {
+        if (!isValidViewport(this.oldViewport)) {
+            // Interpolating from a non-finite viewport would keep it non-finite even at t = 1
+            this.element.scroll = this.newViewport.scroll;
+            this.element.zoom = this.newViewport.zoom;
+            return context.root;
+        }
         const newZoom = this.newViewport.zoom;
         const oldZoom = this.oldViewport.zoom;
         const oldX = this.oldViewport.scroll.x;
