@@ -16,8 +16,8 @@
 
 import { Container, injectable, injectFromBase } from 'inversify';
 import {
-    Action, ActionMessage, ComputedBoundsAction, Deferred, ElementAndBounds, isResponseAction, RequestAction, RequestBoundsAction,
-    RequestModelAction, ResponseAction, SetModelAction, SModelRoot
+    Action, ActionMessage, ComputedBoundsAction, Deferred, ElementAndBounds, isResponseAction, RejectAction, RequestAction,
+    RequestBoundsAction, RequestModelAction, ResponseAction, SetModelAction, SModelRoot
 } from 'sprotty-protocol';
 import { describe, expect, it } from 'vitest';
 import { IActionDispatcher } from '../base/actions/action-dispatcher.js';
@@ -86,20 +86,41 @@ describe('DiagramServerProxy', () => {
 
     const bounds: ElementAndBounds[] = [{ elementId: 'ROOT', newSize: { width: 100, height: 100 } }];
 
-    it('forwards computed bounds that answer a server request', () => {
+    function requestBounds(revision: number, requestId: string): RequestBoundsAction {
+        return { kind: RequestBoundsAction.KIND, newRoot: newRoot(revision), requestId };
+    }
+
+    it('forwards computed bounds that answer a server request', async () => {
         const { proxy, dispatcher } = setup();
-        const action = ComputedBoundsAction.create(bounds, { requestId: 'server_1' });
-        proxy.handle(action);
-        expect(proxy.sent.map(m => m.action)).to.deep.equal([action]);
-        expect(dispatcher.actions).to.have.lengthOf(0);
+        const request = requestBounds(3, 'server_1');
+        proxy.receive(request);
+        await flush();
+        expect(dispatcher.actions).to.deep.equal([request]);
+        const response = ComputedBoundsAction.create(bounds, { requestId: 'server_1', revision: 3 });
+        dispatcher.dispatch(response);
+        await flush();
+        expect(proxy.sent.map(m => m.action)).to.deep.equal([response]);
     });
 
-    it('applies computed bounds locally when the server did not request them', () => {
+    it('forwards the response to a server request regardless of its kind', async () => {
         const { proxy, dispatcher } = setup();
-        proxy.handle(ComputedBoundsAction.create(bounds));
-        expect(proxy.sent).to.have.lengthOf(0);
-        expect(dispatcher.actions).to.have.lengthOf(1);
-        expect(dispatcher.actions[0].kind).to.equal(SetModelAction.KIND);
+        proxy.receive(<RequestAction<ResponseAction>>{ kind: 'customRequest', requestId: 'server_1' });
+        await flush();
+        const response: ResponseAction = { kind: 'customResponse', responseId: 'server_1' };
+        dispatcher.dispatch(response);
+        await flush();
+        expect(proxy.sent.map(m => m.action)).to.deep.equal([response]);
+    });
+
+    it('answers a failed server request with a reject action', async () => {
+        const { proxy, dispatcher } = setup();
+        proxy.receive(<RequestAction<ResponseAction>>{ kind: 'customRequest', requestId: 'server_1' });
+        await flush();
+        dispatcher.requests.get('server_1')?.reject(new Error('Missing handler'));
+        await flush();
+        expect(proxy.sent.map(m => m.action)).to.deep.equal([
+            RejectAction.create({ message: 'Missing handler', requestId: 'server_1' })
+        ]);
     });
 
     it('sends only microLayoutOnModelUpdate with the model request options', () => {
@@ -131,14 +152,19 @@ describe('DiagramServerProxy', () => {
         // the response to the model request is kept, so the pending request is resolved
         expect(setModel.responseId).to.equal('req1');
         expect(setModel.newRoot).to.deep.include({ size: { width: 100, height: 100 } });
+        // the server did not request the bounds, so it does not receive them
+        expect(proxy.sent).to.have.lengthOf(0);
     });
 
     it('does not measure a model whose bounds were already forwarded to the server', async () => {
         const { proxy, dispatcher } = setup();
-        proxy.handle(ComputedBoundsAction.create(bounds, { requestId: 'server_1', revision: 3 }));
+        proxy.receive(requestBounds(3, 'server_1'));
+        await flush();
+        dispatcher.dispatch(ComputedBoundsAction.create(bounds, { requestId: 'server_1', revision: 3 }));
+        await flush();
         proxy.receive(SetModelAction.create(newRoot(3)));
         await flush();
-        expect(dispatcher.actions.map(a => a.kind)).to.deep.equal([SetModelAction.KIND]);
+        expect(dispatcher.actions.map(a => a.kind)).to.deep.equal([RequestBoundsAction.KIND, SetModelAction.KIND]);
     });
 
     it('does not measure a received model without microLayoutOnModelUpdate', async () => {

@@ -265,6 +265,10 @@ export namespace SetBoundsAction {
  * rendered invisibly so the bounds can derived from the DOM. The response is a ComputedBoundsAction.
  * This hidden rendering round-trip measures element bounds and applies micro-layouts
  * (see `microLayoutOnModelUpdate` viewer option).
+ *
+ * A server that sends this request must set the `revision` of the model and keep it for the
+ * model it submits afterwards, because the client recognizes by the revision that it has measured
+ * that model already.
  */
 export interface RequestBoundsAction extends RequestAction<ComputedBoundsAction> {
     kind: typeof RequestBoundsAction.KIND
@@ -284,10 +288,10 @@ export namespace RequestBoundsAction {
 
 /**
  * Sent from the client to the model source (e.g. a DiagramServer) to transmit the result of bounds
- * computation as a response to a RequestBoundsAction. If the server has a layout engine, it sends the
- * RequestBoundsAction with a `requestId`, and runs the layout engine after applying the computed bounds
- * received with this action. Otherwise there is no need to send the computed bounds to the server,
- * so they can be processed locally by the client.
+ * computation as a response to a RequestBoundsAction. A server with a layout engine requests the bounds
+ * and runs the layout engine after applying those received with this action. A server without a layout
+ * engine does not request them: there is no need to send the computed bounds to the server, so the client
+ * measures the models it receives on its own.
  */
 export interface ComputedBoundsAction extends ResponseAction {
     kind: typeof ComputedBoundsAction.KIND
