@@ -22,7 +22,7 @@ import {
 import { Action, Point } from 'sprotty-protocol';
 import { CircleNodeView } from './views.js';
 
-const NodeCreator = Symbol('NodeCreator');
+const NodeCreator = Symbol.for('circlegraph.NodeCreator');
 
 export default (nodeCreator: (point?: Point) => void) => {
     require('sprotty/css/sprotty.css');
