@@ -24,7 +24,7 @@ import {
     GetSelectionAction,
     GetViewportAction,
     IModelLayoutEngine,
-    RequestBoundsAction, RequestModelAction, RequestPopupModelAction,
+    RequestModelAction, RequestPopupModelAction,
     SelectionResult,
     SetModelAction, SetPopupModelAction,
     SModelElement,
@@ -40,7 +40,7 @@ import { TYPES } from '../base/types.js';
 import { applyMatches, Match } from '../features/update/model-matching.js';
 import { FluentIterable } from '../utils/iterable.js';
 import { ILogger } from '../utils/logging.js';
-import { ComputedBoundsApplicator, ModelSource } from './model-source.js';
+import { ModelSource } from './model-source.js';
 
 export interface IPopupModelProvider {
     getPopupModel(request: RequestPopupModelAction, element?: SModelElement): SModelRoot | undefined;
@@ -56,7 +56,6 @@ export interface IPopupModelProvider {
 export class LocalModelSource extends ModelSource {
 
     @inject(TYPES.ILogger) protected readonly logger: ILogger;
-    @inject(ComputedBoundsApplicator) protected readonly computedBoundsApplicator: ComputedBoundsApplicator;
     @inject(TYPES.IPopupModelProvider)@optional() protected popupModelProvider?: IPopupModelProvider;
     @inject(TYPES.IModelLayoutEngine)@optional() protected layoutEngine?: IModelLayoutEngine;
 
@@ -146,13 +145,12 @@ export class LocalModelSource extends ModelSource {
     }
 
     /**
-     * If client layout is active, run a `RequestBoundsAction` and wait for the resulting
+     * If `microLayoutOnModelUpdate` is set, run a `RequestBoundsAction` and wait for the resulting
      * `ComputedBoundsAction`, otherwise call `doSubmitModel(…)` directly.
      */
     protected async submitModel(newRoot: SModelRoot, update: boolean | Match[], cause?: Action): Promise<void> {
-        if (this.viewerOptions.needsClientLayout) {
-            const computedBounds = await this.actionDispatcher.request<ComputedBoundsAction>(RequestBoundsAction.create(newRoot));
-            const index = this.computedBoundsApplicator.apply(this.currentRoot, computedBounds);
+        if (this.viewerOptions.microLayoutOnModelUpdate) {
+            const index = await this.computeBounds(newRoot);
             await this.doSubmitModel(newRoot, update, cause, index);
         } else {
             await this.doSubmitModel(newRoot, update, cause);

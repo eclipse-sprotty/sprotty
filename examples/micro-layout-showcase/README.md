@@ -29,7 +29,7 @@ This example demonstrates the micro-layout concepts in Sprotty, showing how to a
 
 ## Key Learning Points
 
-1. **Client-side Layout**: Micro-layout requires `needsClientLayout: true` in the DI configuration
+1. **Client-side Layout**: Micro-layout requires `microLayoutOnModelUpdate: true` in the DI configuration
 2. **Layout Property**: Any `SNode` or `SCompartment` can have a `layout` property (`vbox`, `hbox`, or `stack`)
 3. **Layout Options**: Fine-tune layouts with:
    - **Alignment**: `hAlign` and `vAlign` for positioning children
@@ -89,7 +89,7 @@ This example demonstrates the micro-layout concepts in Sprotty, showing how to a
 
 ```typescript
 // Essential: client-side layout, which createSprottyDiagram enables by default
-// (needsClientLayout: true) and micro-layout requires
+// (microLayoutOnModelUpdate: true) and micro-layout requires
 createSprottyDiagram({
     logLevel: LogLevel.log,
     elements: {
