@@ -55,7 +55,6 @@ class SprottyGenerator extends Generator {
                 }
             );
         }
-        console.log('generate static: ' + this.answers.generateStatic);
         if (this.answers.generateStatic) {
             this.fs.copy(
                 this.templatePath('static'),
