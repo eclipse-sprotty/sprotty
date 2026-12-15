@@ -24,9 +24,9 @@ import { SModelElementImpl } from '../../base/model/smodel.js';
 import { TYPES } from '../../base/types.js';
 import { ViewerOptions } from '../../base/views/viewer-options.js';
 import { SNodeImpl } from '../../graph/sgraph.js';
+import viewportModule from './di.config.js';
 import { ScrollMouseListener } from './scroll.js';
 import { ViewportRootElementImpl } from './viewport-root.js';
-import viewportModule from './di.config.js';
 
 describe('ScrollMouseListener', () => {
     const container = new Container();

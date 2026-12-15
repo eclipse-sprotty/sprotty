@@ -190,7 +190,7 @@ export class PointerListener implements IPointerListener {
 export class PointerCaptureListener extends PointerListener {
 
     protected captures = new Map<number, { element: Element, root: Element }>();
-    protected readonly onLostCapture = (event: Event) => this.documentLostCapture(event as PointerEvent);
+    protected readonly onLostCapture = (event: Event) => this.recaptureIfDetached(event as PointerEvent);
 
     override pointerDown(target: SModelElementImpl, event: PointerEvent): (Action | Promise<Action>)[] {
         if (this.shouldCapture(event)) {
@@ -220,17 +220,19 @@ export class PointerCaptureListener extends PointerListener {
     }
 
     /**
-     * A captured element removed from the DOM mid-drag (e.g. culled by `ShapeView.isVisible`) loses
-     * the capture, and the browser fires `lostpointercapture` at the document. Only then re-capture on
-     * the root; a capture taken by another element (still connected) is left alone.
+     * A captured element that leaves the DOM mid-drag, even briefly (moved by `BringToFront`, culled by
+     * `ShapeView.isVisible`), loses the capture, and the browser fires `lostpointercapture` at the document.
+     * Only then re-capture: on the element if it is back, else on the root. A capture taken by another
+     * element is fired at our element and left alone.
      */
-    protected documentLostCapture(event: PointerEvent): void {
+    protected recaptureIfDetached(event: PointerEvent): void {
         const capture = this.captures.get(event.pointerId);
-        if (!capture || capture.element.isConnected) {
+        if (!capture || event.target === capture.element) {
             return;
         }
-        if (event.buttons !== 0 && this.setCapture(capture.root, event.pointerId)) {
-            capture.element = capture.root;
+        const element = capture.element.isConnected ? capture.element : capture.root;
+        if (event.buttons !== 0 && this.setCapture(element, event.pointerId)) {
+            capture.element = element;
         } else {
             this.releaseCapture(event.pointerId);
         }

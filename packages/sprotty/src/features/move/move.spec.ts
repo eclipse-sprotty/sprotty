@@ -25,8 +25,8 @@ import { registerModelElement } from '../../base/model/smodel-utils.js';
 import { SModelRootImpl } from '../../base/model/smodel.js';
 import { TYPES } from '../../base/types.js';
 import { SGraphImpl, SNodeImpl } from '../../graph/sgraph.js';
-import { ConsoleLogger } from '../../utils/logging.js';
 import { CommitModelAction } from '../../model-source/commit-model.js';
+import { ConsoleLogger } from '../../utils/logging.js';
 import { ElementMove, MoveCommand, MoveMouseListener } from './move.js';
 
 describe('move', () => {
