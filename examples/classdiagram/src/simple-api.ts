@@ -58,7 +58,7 @@ export default (containerId: string) => {
     require('../css/diagram.css');
 
     // The services this example contributes; element registrations go through `elements` below
-    const classDiagramModule = new ContainerModule((bind) => {
+    const classDiagramModule = new ContainerModule(({ bind }) => {
         bind(TYPES.IPopupModelProvider).to(PopupModelProvider);
         bind(RevealNamedElementActionProvider).toSelf().inSingletonScope();
         bind(TYPES.ICommandPaletteActionProvider).toService(RevealNamedElementActionProvider);

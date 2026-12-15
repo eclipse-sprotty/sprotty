@@ -29,7 +29,7 @@ export default (nodeCreator: (point?: Point) => void) => {
     require('../css/diagram.css');
 
     // The drop listener is not an element registration, so it still comes in a module
-    const circlegraphModule = new ContainerModule((bind) => {
+    const circlegraphModule = new ContainerModule(({ bind }) => {
         bind(NodeCreator).toConstantValue(nodeCreator);
         bind(DroppableMouseListener).toSelf().inSingletonScope();
         bind(TYPES.MouseListener).toService(DroppableMouseListener);

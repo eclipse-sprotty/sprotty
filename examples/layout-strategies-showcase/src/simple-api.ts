@@ -104,14 +104,14 @@ export class HybridLayoutConfigurator extends DefaultLayoutConfigurator {
  * the client strategy computes all layout in the browser.
  */
 function elkLayoutEngineModule(configurator: typeof DefaultLayoutConfigurator): ContainerModule {
-    return new ContainerModule((bind) => {
+    return new ContainerModule(({ bind }) => {
         bind(ElkFactory).toConstantValue(elkFactory);
         bind(ILayoutConfigurator).to(configurator);
-        bind(TYPES.IModelLayoutEngine).toDynamicValue((context) => (
+        bind(TYPES.IModelLayoutEngine).toDynamicValue((ctx) => (
             new ElkLayoutEngine(
-                context.container.get(ElkFactory), // elk factory
+                ctx.get(ElkFactory), // elk factory
                 undefined, // filter
-                context.container.get(ILayoutConfigurator), // layout configurator
+                ctx.get(ILayoutConfigurator), // layout configurator
                 undefined, // layout preprocessor
                 undefined // layout postprocessor
             )

@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  ********************************************************************************/
 
-import { ContainerModule } from 'inversify';
+import { ContainerModule, injectable, injectFromBase } from 'inversify';
 import {
     SCompartmentView, SLabelView, TYPES, LogLevel, HtmlRootView, PreRenderedView, SvgExporter,
     PreRenderedElementImpl, HtmlRootImpl, createSprottyDiagram
@@ -22,6 +22,8 @@ import {
 import { ProcessorView, CoreView, CrossbarView, ChannelView, SimpleCoreView } from './views.js';
 import { Channel, Core, Crossbar, Processor } from './chipmodel.js';
 
+@injectFromBase()
+@injectable()
 class FilteringSvgExporter extends SvgExporter {
     isExported(styleSheet: CSSStyleSheet): boolean {
         return styleSheet.href !== null && (
@@ -36,7 +38,7 @@ export default () => {
     require('sprotty/css/sprotty.css');
     require('../css/diagram.css');
 
-    const multicoreModule = new ContainerModule((bind, unbind, isBound, rebind) => {
+    const multicoreModule = new ContainerModule(({ rebind }) => {
         rebind(TYPES.SvgExporter).to(FilteringSvgExporter).inSingletonScope();
     });
 

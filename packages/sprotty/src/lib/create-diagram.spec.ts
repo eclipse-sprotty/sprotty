@@ -71,7 +71,7 @@ class RecordingLogger extends NullLogger {
  */
 function recordWarnings(container: { load: (m: ContainerModule) => void }): RecordingLogger {
     const logger = new RecordingLogger();
-    container.load(new ContainerModule((bind, unbind, isBound, rebind) => {
+    container.load(new ContainerModule(({ rebind }) => {
         rebind(TYPES.ILogger).toConstantValue(logger);
     }));
     return logger;
@@ -245,7 +245,7 @@ describe('createSprottyDiagram', () => {
 
         it('loads additional modules', () => {
             const diagram = createSprottyDiagram({
-                modules: [new ContainerModule((bind, unbind, isBound) => {
+                modules: [new ContainerModule(({ bind, isBound }) => {
                     configureModelElement({ bind, isBound }, 'node:from-module', SNodeImpl, CustomNodeView);
                 })]
             });
@@ -255,7 +255,7 @@ describe('createSprottyDiagram', () => {
 
         it('throws when a module registers a default type, per the layering contract', () => {
             const diagram = createSprottyDiagram({
-                modules: [new ContainerModule((bind, unbind, isBound) => {
+                modules: [new ContainerModule(({ bind, isBound }) => {
                     configureModelElement({ bind, isBound }, 'graph', SNodeImpl, SGraphView);
                 })]
             });
@@ -266,7 +266,7 @@ describe('createSprottyDiagram', () => {
 
     it('exposes a container that further modules can be loaded onto', () => {
         const diagram = createSprottyDiagram();
-        diagram.container.load(new ContainerModule(bind => {
+        diagram.container.load(new ContainerModule(({ bind }) => {
             bind(TYPES.ISnapper).toConstantValue({ snap: (p: unknown) => p });
         }));
         expect(diagram.container.isBound(TYPES.ISnapper)).to.equal(true);
@@ -300,7 +300,7 @@ describe('SprottyDiagram services', () => {
     it('resolves nothing until a service is asked for, so a later rebind still takes effect', () => {
         const diagram = createSprottyDiagram();
         const logger = new RecordingLogger();
-        diagram.container.load(new ContainerModule((bind, unbind, isBound, rebind) => {
+        diagram.container.load(new ContainerModule(({ rebind }) => {
             rebind(TYPES.ILogger).toConstantValue(logger);
         }));
         expect(diagram.container.get<ILogger>(TYPES.ILogger)).to.equal(logger);
@@ -362,7 +362,7 @@ describe('SprottyDiagram.addModelElement', () => {
     it('leaves the container open: a module loaded afterwards still contributes', () => {
         const diagram = createSprottyDiagram();
         diagram.addModelElement('node:custom', SNodeImpl, CustomNodeView);
-        diagram.container.load(new ContainerModule((bind, unbind, isBound) => {
+        diagram.container.load(new ContainerModule(({ bind, isBound }) => {
             configureModelElement({ bind, isBound }, 'node:late', SNodeImpl, CustomNodeView);
         }));
         expect(diagram.container.get<ViewRegistry>(TYPES.ViewRegistry).hasKey('node:late'))

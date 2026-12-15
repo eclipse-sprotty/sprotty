@@ -16,7 +16,7 @@
 
 import { LayoutOptions } from 'elkjs';
 import ElkConstructor from 'elkjs/lib/elk.bundled.js';
-import { ContainerModule } from 'inversify';
+import { ContainerModule, injectable, injectFromBase } from 'inversify';
 import {
     Animation, CommandExecutionContext, createSprottyDiagram, edgeIntersectionModule, edgeJunctionModule,
     isSelectable, isViewport, LogLevel, PolylineEdgeViewWithGapsOnIntersections, SLabelView,
@@ -36,7 +36,7 @@ export default (containerId: string) => {
         algorithms: ['layered']
     });
 
-    const randomGraphModule = new ContainerModule((bind, unbind, isBound, rebind) => {
+    const randomGraphModule = new ContainerModule(({ bind, rebind }) => {
         bind(TYPES.IModelLayoutEngine).toService(ElkLayoutEngine);
         bind(ElkFactory).toConstantValue(elkFactory);
         bind(RandomGraphLayoutConfigurator).toSelf().inSingletonScope();

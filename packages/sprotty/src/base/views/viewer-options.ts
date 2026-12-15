@@ -14,10 +14,9 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  ********************************************************************************/
 
-import { Container } from 'inversify';
+import { Bind, Container, IsBound, RebindSync } from 'inversify';
 import { safeAssign } from 'sprotty-protocol';
 import { Limits } from '../../utils/geometry.js';
-import { RebindingContext } from '../../utils/inversify.js';
 import { TYPES } from '../types.js';
 
 export interface ViewerOptions {
@@ -74,7 +73,7 @@ export const defaultViewerOptions: () => ViewerOptions = () => ({
  * Utility function to partially set viewer options. Default values (from `defaultViewerOptions`) are used for
  * options that are not specified.
  */
-export function configureViewerOptions(context: RebindingContext,
+export function configureViewerOptions(context: { bind: Bind, isBound: IsBound, rebind: RebindSync },
         options: Partial<ViewerOptions>): void {
     const opt: ViewerOptions = {
         ...defaultViewerOptions(),

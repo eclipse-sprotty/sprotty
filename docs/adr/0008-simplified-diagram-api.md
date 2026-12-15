@@ -4,7 +4,7 @@ date: 2026-10-16
 superseded-by:
 ---
 
-# ADR-0007: The simplified diagram API
+# ADR-0008: The simplified diagram API
 
 ## Context
 

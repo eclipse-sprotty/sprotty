@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  ********************************************************************************/
 
-import { Container, ContainerModule, interfaces } from 'inversify';
+import { Container, ContainerModule, Newable, ServiceIdentifier } from 'inversify';
 import { Action, RequestAction, ResponseAction, SModelRoot, getBasicType } from 'sprotty-protocol';
 import { IActionDispatcher } from '../base/actions/action-dispatcher.js';
 import { ActionHandlerRegistry, IActionHandler, configureActionHandler } from '../base/actions/action-handler.js';
@@ -55,7 +55,7 @@ export interface ElementRegistration {
     model?: new () => SModelElementImpl
 
     /** The view that renders elements of this type. */
-    view: interfaces.ServiceIdentifier<IView>
+    view: ServiceIdentifier<IView>
 
     /** Features to enable or disable on top of the model class's defaults. */
     features?: CustomFeatures
@@ -100,7 +100,7 @@ export interface SprottyDiagramOptions<S extends ModelSource = LocalModelSource>
      * The type given here is what `SprottyDiagram.modelSource` reports, and it decides whether the
      * diagram carries `setModel` and `updateModel` — those exist on `LocalModelSource` only.
      */
-    modelSource?: interfaces.Newable<S>
+    modelSource?: Newable<S>
 
     /**
      * How much the console logger reports. Defaults to `LogLevel.warn`, which keeps the warning
@@ -113,7 +113,7 @@ export interface SprottyDiagramOptions<S extends ModelSource = LocalModelSource>
      *
      * A module passed here must register only its own subtypes: registering one of the default
      * types collides with the default registration and fails at first render. See
-     * `docs/adr/0007-simplified-diagram-api.md`.
+     * `docs/adr/0008-simplified-diagram-api.md`.
      */
     modules?: ContainerModule[]
 }
@@ -150,7 +150,7 @@ export interface SprottyDiagramBase<S extends ModelSource> {
      * warning; see `addActionHandler`.
      */
     addModelElement(type: string, modelConstr: new () => SModelElementImpl,
-        viewConstr: interfaces.ServiceIdentifier<IView>, features?: CustomFeatures): void
+        viewConstr: ServiceIdentifier<IView>, features?: CustomFeatures): void
 
     /**
      * Register a command on a diagram that already exists.
@@ -170,7 +170,7 @@ export interface SprottyDiagramBase<S extends ModelSource> {
      * registration made after that point is not applied; the diagram logs a warning naming it and
      * carries on.
      */
-    addActionHandler(kind: string, handlerConstr: interfaces.ServiceIdentifier<IActionHandler>): void
+    addActionHandler(kind: string, handlerConstr: ServiceIdentifier<IActionHandler>): void
 }
 
 /**
@@ -337,7 +337,7 @@ class SprottyDiagramImpl<S extends ModelSource> implements SprottyDiagramBase<S>
     }
 
     addModelElement(type: string, modelConstr: new () => SModelElementImpl,
-            viewConstr: interfaces.ServiceIdentifier<IView>, features?: CustomFeatures): void {
+            viewConstr: ServiceIdentifier<IView>, features?: CustomFeatures): void {
         this.warnIfSealed(this.elementsSealed, 'addModelElement', type);
         registerModelElement(this.container, type, modelConstr, features,
             hasRegisteredType(this.container, TYPES.SModelElementRegistration, type));
@@ -350,7 +350,7 @@ class SprottyDiagramImpl<S extends ModelSource> implements SprottyDiagramBase<S>
         configureCommand(this.container, commandConstr);
     }
 
-    addActionHandler(kind: string, handlerConstr: interfaces.ServiceIdentifier<IActionHandler>): void {
+    addActionHandler(kind: string, handlerConstr: ServiceIdentifier<IActionHandler>): void {
         this.warnIfSealed(this.handlersSealed, 'addActionHandler', kind);
         configureActionHandler(this.container, kind, handlerConstr);
     }
@@ -376,7 +376,7 @@ class SprottyDiagramImpl<S extends ModelSource> implements SprottyDiagramBase<S>
 }
 
 function createDefaultsModule(options: SprottyDiagramOptions<ModelSource>): ContainerModule {
-    return new ContainerModule((bind, unbind, isBound, rebind) => {
+    return new ContainerModule(({ bind, unbind, isBound, rebind }) => {
         const context = { bind, unbind, isBound, rebind };
 
         rebind(TYPES.ILogger).to(ConsoleLogger).inSingletonScope();
@@ -418,7 +418,7 @@ function resolveElements(elements: Record<string, ElementRegistration>): Record<
  * override — the registry throws on a plain duplicate.
  */
 function createElementsModule(elements: Record<string, ResolvedElementRegistration>): ContainerModule {
-    return new ContainerModule((bind, unbind, isBound, rebind) => {
+    return new ContainerModule(({ bind, unbind, isBound, rebind }) => {
         const context = { bind, unbind, isBound, rebind };
         for (const [type, { model, view, features }] of Object.entries(elements)) {
             if (defaultTypes.has(type)) {
