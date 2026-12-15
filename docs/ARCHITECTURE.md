@@ -13,7 +13,7 @@ sprotty-protocol   (leaf — zero runtime deps; browser + Node)
       │          └────────┘
  sprotty-library (depends on sprotty + sprotty-protocol)
 
- generator-sprotty (isolated Yeoman generator, CommonJS, no sprotty deps)
+ generator-sprotty (isolated Yeoman generator, ESM, no sprotty deps)
  examples          (private workspace; depends on sprotty, sprotty-elk, sprotty-library)
 ```
 
