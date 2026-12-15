@@ -85,7 +85,7 @@ export namespace Point {
     /**
      * Computes the normalized vector from the vector given in `point`; that is, computing its unit vector.
      * @param {Point} point - Point representing the vector to be normalized
-     * @returns {Point} The normalized point
+     * @returns {Point} The normalized point, or the origin if `point` is the zero vector
      */
     export function normalize(point: Point): Point {
         const mag = magnitude(point);
