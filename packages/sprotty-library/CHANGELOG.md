@@ -2,7 +2,7 @@
 
 This change log covers only the `sprotty-library` package of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/main/CHANGELOG.md) for other packages.
 
-### v2.0.0 (unreleased)
+### v2.0.0
 
  * The package is now published as ES modules only ([#515](https://github.com/eclipse-sprotty/sprotty/pull/515)), in line with the other Sprotty packages. `sprotty-protocol` is now a declared dependency.
  * Updated dependency to `inversify` through `sprotty` ([#561](https://github.com/eclipse-sprotty/sprotty/pull/561)): version constraint is now `~8.2` in all sprotty packages. `flowchartModule` is loaded as before; see the [`sprotty` change log](https://github.com/eclipse-sprotty/sprotty/blob/main/packages/sprotty/CHANGELOG.md) for the changes required in application code.

@@ -220,3 +220,8 @@ signature: it is an imperative call with a fixed arity, where named fields add n
 - `baseDiv`, the most frequently set option, costs one nesting level. `ViewerOptions` and
   `SprottyDiagramOptions` can each add fields without consulting the other, and a new non-viewer
   option cannot be mistaken for a viewer option at run time.
+
+## Amendment 2026-12-16: the API is experimental
+
+`createSprottyDiagram` is marked `@experimental`. It and the types and helpers that belong to it may
+change in a minor release without the deprecation cycle of ADR-0003, until the marker is removed.

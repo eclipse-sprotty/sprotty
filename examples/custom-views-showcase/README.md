@@ -73,7 +73,6 @@ After exploring this example, you should understand:
 
 - **Selection** - Click on nodes to see selection highlighting
 - **Hover Effects** - Mouse over elements for visual feedback
-- **Live Updates** - Watch the loading node progress animate automatically
 - **State Changes** - Observe different visual states across stateful nodes
 
 ## Code Structure
@@ -99,7 +98,7 @@ custom-views-showcase.html   # Demo page with documentation
 
 ```typescript
 @injectable()
-export class BasicShapeView implements IView {
+export class BasicShapeView extends ShapeView {
     render(node: Readonly<BasicShapeNode>, context: RenderingContext): VNode | undefined {
         // Visibility check
         if (!this.isVisible(node, context)) return undefined;
@@ -135,7 +134,7 @@ export class EnhancedNodeView extends RectangularNodeView {
 
 ```typescript
 @injectable()
-export class ComplexNodeView implements IView {
+export class ComplexNodeView extends ShapeView {
     render(node: Readonly<ComplexNode>, context: RenderingContext): VNode | undefined {
         return <g>
             {node.showHeader && this.renderHeader(node)}
@@ -156,7 +155,7 @@ After exploring this example:
 
 1. **Experiment** with the view implementations - modify colors, shapes, and behaviors
 2. **Create your own** custom view types following these patterns
-3. **Explore related recipes** - [Styling](../styling.md), [Micro-layout](../micro-layout.md)
+3. **Explore related recipes** - [Styling](https://sprotty.org/docs/recipes/styling/), [Micro-layout](https://sprotty.org/docs/recipes/micro-layout/)
 4. **Build complex diagrams** using these view patterns as foundations
 
 ## Related Documentation

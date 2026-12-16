@@ -99,14 +99,14 @@ client: () => ({
 ```typescript
 // Shared by the server and hybrid strategies
 function elkLayoutEngineModule(configurator: typeof DefaultLayoutConfigurator): ContainerModule {
-    return new ContainerModule((bind) => {
+    return new ContainerModule(({ bind }) => {
         bind(ElkFactory).toConstantValue(elkFactory);
         bind(ILayoutConfigurator).to(configurator);
-        bind(TYPES.IModelLayoutEngine).toDynamicValue((context) => (
+        bind(TYPES.IModelLayoutEngine).toDynamicValue((ctx) => (
             new ElkLayoutEngine(
-                context.container.get(ElkFactory),
+                ctx.get(ElkFactory),
                 undefined,
-                context.container.get(ILayoutConfigurator),
+                ctx.get(ILayoutConfigurator),
                 undefined,
                 undefined
             )

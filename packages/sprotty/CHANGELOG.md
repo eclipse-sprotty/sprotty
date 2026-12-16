@@ -2,14 +2,14 @@
 
 This change log covers only the client part of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/main/CHANGELOG.md) for other packages.
 
-### v2.0.0 (unreleased)
+### v2.0.0
 
-This is a major release with breaking changes: the packages are published as ES modules only, the dependency to InversifyJS was updated to version 8, and all API that was deprecated during the 1.x line has been removed. The migration notes below are grouped by cause.
+This is a major release with breaking changes: the packages are published as ES modules only, the dependency to InversifyJS was updated to version 8, the layout options and the messages between client and server changed, and all API that was deprecated during the 1.x line has been removed. The migration notes below are grouped by cause.
 
 **ES modules only** ([#515](https://github.com/eclipse-sprotty/sprotty/pull/515))
 
- * `sprotty`, `sprotty-protocol`, `sprotty-elk` and `sprotty-library` are now ESM-only packages (`"type": "module"` with an `exports` map); there is no CommonJS build. Applications that `require()` Sprotty need to switch to `import`, and TypeScript projects should use a module resolution that honors `exports` (`node16`, `nodenext` or `bundler`).
- * Deep imports into `sprotty` keep working through the `sprotty/lib/*` and `sprotty/css/*` export patterns, but now require the file extension, e.g. `sprotty/lib/features/viewport/viewport.js`. `sprotty-protocol` no longer exposes deep imports; import from the package root instead.
+ * `sprotty`, `sprotty-protocol`, `sprotty-elk` and `sprotty-library` are now ESM-only packages (`"type": "module"` with an `exports` map); there is no CommonJS build. Applications should switch to `import`; `require()` only works in runtimes that can load ES modules that way, such as Node.js 22.12 or later. TypeScript projects should use a module resolution that honors `exports` (`node16`, `nodenext` or `bundler`).
+ * Deep imports keep working through the `lib/*` export pattern of each of these packages and through `sprotty/css/*`, but now require the file extension, e.g. `sprotty/lib/features/viewport/viewport.js`.
  * The compilation target is now ES2022. Class fields declared without an initializer exist on instances with the value `undefined`, so `'property' in element` checks against optional properties are no longer reliable; compare with `undefined` instead.
  * Updated `tinyqueue` to version 3.
 
@@ -31,18 +31,32 @@ Changes required in dependency injection configurations; these follow from Inver
  * `toProvider` was removed; provider bindings are expressed as `bind<MyProvider>(TYPES.MyProvider).toFactory(...)`, where the type argument is the type of the provider function rather than the type it provides.
  * The object passed to `toDynamicValue` and `toFactory` no longer exposes `container`. Use `ctx.get(...)` instead of `ctx.container.get(...)`, and `ctx.get(..., { optional: true })` instead of guarding with `ctx.container.isBound(...)`.
 
+**Layout options** ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593))
+
+ * The viewer option `needsClientLayout` was renamed to `microLayoutOnModelUpdate`. Its default is still `true`.
+ * The viewer option `needsServerLayout` was removed. A layout engine now runs whenever one is bound, as it already did with `LocalModelSource`.
+ * Client and server must be updated to 2.0 together. The client only answers a `RequestBoundsAction` that has a `requestId`. 1.x servers omit it when they don't compute a layout themselves; the client then logs an error and does not show the model.
+ * `DiagramServerProxy` now measures models received from the server before showing them. `handleComputedBounds` and `lastSubmittedModelType` were removed, and it no longer handles `ComputedBoundsAction` and `RequestBoundsAction`.
+
 **Removed deprecated API** ([#566](https://github.com/eclipse-sprotty/sprotty/pull/566)), following the [deprecation policy](https://github.com/eclipse-sprotty/sprotty/blob/main/docs/adr/0003-deprecate-then-remove-policy.md): every definition marked `@deprecated` during the 1.x line is gone.
 
- * Definitions that had moved to `sprotty-protocol` are no longer exported from `sprotty`; update the import: `ExportSvgOptions`, `RequestExportSvgAction`, `ExportSvgAction`, `EdgeLayoutable`, `EdgeSide`, `EdgePlacement`, `Expandable`, `Fadeable`, `Hoverable`, `Locateable`, `Projectable`, `Selectable`, `SIssue`, `SIssueSeverity`, `HAlignment` and `VAlignment`. `SButtonSchema` is replaced by `SButton` from `sprotty-protocol`.
+ * Definitions that had moved to `sprotty-protocol` are no longer exported from `sprotty`; update the import: `ExportSvgOptions`, `RequestExportSvgAction`, `ExportSvgAction`, `EdgeLayoutable`, `EdgeSide`, `EdgePlacement`, `Expandable`, `Fadeable`, `Hoverable`, `Locateable`, `Projectable`, `Selectable`, `SIssue`, `SIssueSeverity` and `Alignable`. `HAlignment` and `VAlignment`, which were only reachable through a deep import, moved there as well.
+ * The `Schema` interfaces were removed; use the interfaces without that suffix from `sprotty-protocol`: `SButtonSchema`, `HtmlRootSchema`, `PreRenderedElementSchema`, `ShapedPreRenderedElementSchema` and `ForeignObjectElementSchema`.
+ * The aliases `HtmlRoot`, `PreRenderedElement`, `ShapedPreRenderedElement` and `ForeignObjectElement` for the internal model classes were removed; use the names with an `Impl` suffix, e.g. `HtmlRootImpl`.
+ * The aliases `BoundsAware`, `LayoutContainer` and `LayoutableChild` were removed; use `InternalBoundsAware`, `InternalLayoutContainer` and `InternalLayoutableChild` for the internal model. The interfaces of the same name in `sprotty-protocol` describe the external model.
  * The `SIssueMarker` alias was removed; use `SIssueMarkerImpl`.
  * `ViewportAnimation.zoomFactor` is now a protected getter computed from the old and new viewport instead of a field.
 
 **New features**
 
+ * `createSprottyDiagram` sets up a complete diagram in one call, without a hand-written `ContainerModule` ([#585](https://github.com/eclipse-sprotty/sprotty/pull/585)). It comes with the stylesheet `sprotty/css/default-diagram.css` for the default element types. This API is experimental and may still change in minor releases.
  * Touch support ([#475](https://github.com/eclipse-sprotty/sprotty/pull/475)): the new `TouchTool` dispatches touch events to `ITouchListener` implementations bound to `TYPES.ITouchListener`. `ScrollMouseListener` implements it, so the viewport can be panned with one finger and zoomed with a two-finger pinch.
- * Pointer event support ([#488](https://github.com/eclipse-sprotty/sprotty/pull/488)): the new `PointerTool` dispatches pointer events, including `gotpointercapture` and `lostpointercapture`, to `IPointerListener` implementations bound to `TYPES.IPointerListener`; `PointerListener` is a no-op base class. The built-in listeners still react to mouse events; switching them to pointer capture is tracked in [#485](https://github.com/eclipse-sprotty/sprotty/issues/485).
+ * Pointer event support ([#488](https://github.com/eclipse-sprotty/sprotty/pull/488)): the new `PointerTool` dispatches pointer events, including `gotpointercapture` and `lostpointercapture`, to `IPointerListener` implementations bound to `TYPES.IPointerListener`; `PointerListener` is a no-op base class. The new `PointerCaptureListener`, bound by default, captures the pointer on mouse and pen drags, so dragging an element or the viewport continues when the cursor leaves the diagram ([#584](https://github.com/eclipse-sprotty/sprotty/pull/584)). The built-in listeners still react to mouse events.
  * Holding Shift while using the mouse wheel scrolls the viewport horizontally ([#502](https://github.com/eclipse-sprotty/sprotty/pull/502)), except on macOS, where the system already maps Shift + wheel to horizontal scrolling.
  * Viewport animations that change the zoom level now interpolate scroll and zoom consistently, so the diagram no longer drifts along a curve while zooming ([#510](https://github.com/eclipse-sprotty/sprotty/pull/510)).
+ * The new interface `IMouseListener` allows mouse listeners that do not extend `MouseListener` ([#583](https://github.com/eclipse-sprotty/sprotty/pull/583)). They are bound to `TYPES.MouseListener` as before.
+ * `DiagramServerProxy` answers every request sent by the server, whatever the kind of the response, and sends a `RejectAction` if the request fails ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)).
+ * Updated `autocompleter` to version 10 ([#572](https://github.com/eclipse-sprotty/sprotty/pull/572)).
  * New showcase examples for styling ([#496](https://github.com/eclipse-sprotty/sprotty/pull/496)), micro-layout ([#498](https://github.com/eclipse-sprotty/sprotty/pull/498)), custom views ([#499](https://github.com/eclipse-sprotty/sprotty/pull/499)) and layout strategies ([#503](https://github.com/eclipse-sprotty/sprotty/pull/503)).
 
 **Fixed bugs**
@@ -52,6 +66,9 @@ Changes required in dependency injection configurations; these follow from Inver
  * Bounds collected during hidden renderings that were not triggered by a `RequestBoundsAction` (e.g. an SVG export) no longer leak into the next `ComputedBoundsAction` ([#542](https://github.com/eclipse-sprotty/sprotty/pull/542)).
  * The command palette builds its suggestion entries with DOM APIs instead of `innerHTML` ([#548](https://github.com/eclipse-sprotty/sprotty/pull/548)).
  * `TouchTool` and `CommandPaletteActionProviderRegistry` no longer throw when no listener or provider is registered, and `ExpandButtonView` sets the `enabled` class according to `button.enabled` instead of unconditionally.
+ * The symbols in `TYPES` and the feature symbols are created with `Symbol.for`, so they stay identical when an application loads more than one copy of Sprotty ([#582](https://github.com/eclipse-sprotty/sprotty/pull/582)).
+ * Fitting the diagram to a canvas with zero width or height no longer produces an invalid viewport; the action is skipped with a warning ([#596](https://github.com/eclipse-sprotty/sprotty/pull/596)).
+ * Animations no longer apply their end state twice, and a command whose animation fails no longer blocks the commands after it ([#574](https://github.com/eclipse-sprotty/sprotty/pull/574)).
 
 **Other API changes**
 

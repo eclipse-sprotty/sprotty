@@ -23,7 +23,7 @@ import { ComputedBoundsApplicator, ModelSource } from "./model-source.js";
 /**
  * This container module does NOT provide any binding for TYPES.ModelSource because that needs to be
  * done according to the needs of the application. You can choose between a local (LocalModelSource)
- * and a remote (e.g. WebSocketDiagramServer) implementation.
+ * and a remote (e.g. WebSocketDiagramServerProxy) implementation.
  */
 const modelSourceModule = new ContainerModule(({bind,isBound}) => {
     bind<() => Promise<ModelSource>>(TYPES.ModelSourceProvider).toFactory((context) => {

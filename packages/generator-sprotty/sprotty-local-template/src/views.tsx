@@ -1,8 +1,7 @@
 /** @jsx svg */
-import { svg } from 'sprotty/lib/lib/jsx';
 import { injectable } from 'inversify';
 import { VNode } from 'snabbdom';
-import { IView, RenderingContext, SNodeImpl } from 'sprotty';
+import { IView, RenderingContext, SNodeImpl, svg } from 'sprotty';
 import { TaskNode } from './model';
 
 @injectable()

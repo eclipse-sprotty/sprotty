@@ -2,10 +2,11 @@
 
 This change log covers only the `elkjs` layout of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/main/CHANGELOG.md) for other packages.
 
-### v2.0.0 (unreleased)
+### v2.0.0
 
  * The package is now published as ES modules only ([#515](https://github.com/eclipse-sprotty/sprotty/pull/515)), in line with the other Sprotty packages. The Inversify-free variant and the Node.js clients for an external ELK server remain available as deep imports through the `sprotty-elk/lib/*` export pattern, but now need the file extension: `sprotty-elk/lib/elk-layout.js` and `sprotty-elk/lib/node/index.js`.
  * Updated dependency to `inversify` ([#561](https://github.com/eclipse-sprotty/sprotty/pull/561)): version constraint is now `~8.2` in all sprotty packages. It remains an optional dependency of this package, needed only for the default (Inversify-ready) entry point.
+ * Updated `elkjs` from 0.8 to 0.12 ([#603](https://github.com/eclipse-sprotty/sprotty/pull/603)). `ElkFactory` now returns the new type `ElkLayoutBackend`, which covers the methods shared by elkjs and the external ELK servers. Existing factories that return an `ELK` instance still work.
  * `elkLayoutModule` resolves the optional `ILayoutPreprocessor` and `ILayoutPostprocessor` with `{ optional: true }`, because the resolution context of InversifyJS 8 no longer exposes the container to check whether a service is bound.
 
 -----

@@ -28,13 +28,13 @@ The suite is fast — run `npm test` after every change, not just at the end.
 
 ## Conventions
 
-- **Two parallel type systems.** `SNode`, `BoundsAware`, `SModelIndex`, … exist in *both* `sprotty-protocol` (serializable interfaces) and `sprotty` (runtime classes, `Impl` suffix: `SNodeImpl`). Data that crosses the wire or lives in a model source uses protocol types; command/view code uses `*Impl`. Auto-import picks the wrong one — check every import of a name that exists in both.
+- **Two parallel type systems.** Model types come in pairs: the external model in `sprotty-protocol` (serializable interfaces: `SNode`, `BoundsAware`) and the internal model in `sprotty` (runtime classes with an `Impl` suffix, `SNodeImpl`, and interfaces with an `Internal` prefix, `InternalBoundsAware`). Data that crosses the wire or lives in a model source uses the protocol types; command/view code uses the internal ones. Auto-import can pick the wrong side of a pair — check it, above all for `ElementMove`, `Match` and `ModelLayoutOptions`, which both packages export under the same name.
 - Feature folders follow a fixed template: `di.config.ts` (ContainerModule), `model.ts` (feature symbol, interfaces, type guards, element classes), `<feature>.ts` (commands/listeners), `views.tsx`, co-located `*.spec.ts`. New public API is re-exported from `packages/sprotty/src/index.ts`; new DI symbols go into `TYPES` in `src/base/types.ts`.
 - Actions are plain data: `interface XAction extends Action` + namespace with `KIND` and `create()` — never classes.
 - Views: `.tsx` files start with `/** @jsx svg */` and import `svg` from the JSX lib; subclass `ShapeView` (or a more specific base) and early-return on `!this.isVisible(...)`.
 - Every source file carries the full 15-line EPL-2.0/GPL-2.0 header including the `SPDX-License-Identifier` line — copy it from a neighboring file and set the current year; `test/license-header.spec.ts` checks the full block. In the copyright line, name the contributing organization.
 - Subclassing a class that has injected members needs `@injectFromBase()` next to `@injectable()` — inversify 8 does not pass injection metadata down, and a missing decorator fails silently at runtime; `test/inject-from-base.spec.ts` catches it statically (details in `docs/ARCHITECTURE.md`, gotchas).
-- Public API is never removed directly: mark `@deprecated` with a pointer to the replacement and keep an alias; removals happen only at the next major release (ADR-0003; its addendum covers the one exception, a removal a dependency forces).
+- Public API is never removed directly: mark `@deprecated` with a pointer to the replacement and keep an alias; removals happen only at the next major release (ADR-0003; its addendum covers the one exception, a removal a dependency forces). API marked `@experimental` is exempt (ADR-0008).
 - Tests build real Inversify containers (no mocks of the framework), assert views via `snabbdom-to-html`, use `happy-dom` for DOM. Helpers stay local to the spec file.
 
 ## Boundaries and definition of done

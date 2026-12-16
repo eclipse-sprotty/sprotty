@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  ********************************************************************************/
 
-import { Alignable, Bounds, Dimension, Locateable, Point, Selectable, SModelElement, SModelRoot } from 'sprotty-protocol';
+import { Alignable, Bounds, Dimension, Locateable, Point, Selectable } from 'sprotty-protocol';
 import { SChildElementImpl, SModelRootImpl } from '../base/model/smodel.js';
 import { alignFeature, boundsFeature, InternalBoundsAware, isBoundsAware } from '../features/bounds/model.js';
 import { moveFeature } from '../features/move/model.js';
@@ -68,31 +68,10 @@ export class RectangularPort extends SPortImpl {
 }
 
 /**
- * Serializable schema for HtmlRoot.
- *
- * @deprecated Use `HtmlRoot` from `sprotty-protocol` instead.
- */
-export interface HtmlRootSchema extends SModelRoot {
-    classes?: string[]
-}
-
-/**
  * Root model element class for HTML content. Usually this is rendered with a `div` DOM element.
  */
 export class HtmlRootImpl extends SModelRootImpl {
     classes: string[] = [];
-}
-
-/** @deprecated Use `HtmlRootImpl` instead. */
-export const HtmlRoot = HtmlRootImpl;
-
-/**
- * Serializable schema for PreRenderedElement.
- *
- * @deprecated Use `PreRenderedElement` from `sprotty-protocol` instead.
- */
-export interface PreRenderedElementSchema extends SModelElement {
-    code: string
 }
 
 /**
@@ -101,19 +80,6 @@ export interface PreRenderedElementSchema extends SModelElement {
  */
 export class PreRenderedElementImpl extends SChildElementImpl {
     code: string;
-}
-
-/** @deprecated Use `PreRenderedElementImpl` instead. */
-export const PreRenderedElement = PreRenderedElementImpl;
-
-/**
- * Serializable schema for ShapedPreRenderedElement.
- *
- * @deprecated Use `ShapedPreRenderedElement` from `sprotty-protocol` instead.
- */
-export interface ShapedPreRenderedElementSchema extends PreRenderedElementSchema {
-    position?: Point
-    size?: Dimension
 }
 
 /**
@@ -149,9 +115,6 @@ export class ShapedPreRenderedElementImpl extends PreRenderedElementImpl impleme
 
 }
 
-/** @deprecated Use `ShapedPreRenderedElementImpl` instead. */
-export const ShapedPreRenderedElement = ShapedPreRenderedElementImpl;
-
 /**
  * A `foreignObject` element to be transferred to the DOM within the SVG.
  *
@@ -183,17 +146,4 @@ export class ForeignObjectElementImpl extends ShapedPreRenderedElementImpl {
         }
         return Bounds.EMPTY;
     }
-}
-
-/** @deprecated Use `ForeignObjectElementImpl` instead. */
-export const ForeignObjectElement = ForeignObjectElementImpl;
-
-/**
- * Serializable schema for ForeignObjectElement.
- *
- * @deprecated Use `ForeignObjectElement` from `sprotty-protocol` instead.
- */
-export interface ForeignObjectElementSchema extends ShapedPreRenderedElementSchema {
-    /** The namespace to be assigned to the elements inside of the `foreignObject`. */
-    namespace: string
 }

@@ -52,6 +52,7 @@ import { PopupModelProvider } from './popup.js';
 import { IconView, NodeView } from './views.js';
 
 export default (containerId: string) => {
+    require('@vscode/codicons/dist/codicon.css');
     require('sprotty/css/sprotty.css');
     require('sprotty/css/command-palette.css');
     require('sprotty/css/edit-label.css');

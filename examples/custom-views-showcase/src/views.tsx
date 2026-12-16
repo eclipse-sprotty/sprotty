@@ -17,14 +17,14 @@
 /** @jsx svg */
 import { injectable, injectFromBase } from 'inversify';
 import { VNode } from 'snabbdom';
-import { IView, IViewArgs, PolylineEdgeView, RectangularNodeView, RenderingContext, svg } from 'sprotty';
+import { IViewArgs, PolylineEdgeView, RectangularNodeView, RenderingContext, ShapeView, svg } from 'sprotty';
 import { BasicShapeNode, ComplexNode, CustomLabel, EnhancedNode, StatefulNode, StyledEdge } from './model.js';
 
 /**
  * Basic Shape View - demonstrates simple custom view creation
  */
 @injectable()
-export class BasicShapeView implements IView {
+export class BasicShapeView extends ShapeView {
     render(node: Readonly<BasicShapeNode>, context: RenderingContext, args?: IViewArgs): VNode | undefined {
         if (!this.isVisible(node, context)) {
             return undefined;
@@ -83,10 +83,6 @@ export class BasicShapeView implements IView {
             {shape}
             {context.renderChildren(node)}
         </g>;
-    }
-
-    protected isVisible(element: BasicShapeNode, context: RenderingContext): boolean {
-        return context.targetKind !== 'hidden';
     }
 }
 
@@ -164,7 +160,7 @@ export class EnhancedNodeView extends RectangularNodeView {
  * Complex View - demonstrates compositional view patterns
  */
 @injectable()
-export class ComplexNodeView implements IView {
+export class ComplexNodeView extends ShapeView {
     render(node: Readonly<ComplexNode>, context: RenderingContext, args?: IViewArgs): VNode | undefined {
         if (!this.isVisible(node, context)) {
             return undefined;
@@ -256,17 +252,13 @@ export class ComplexNodeView implements IView {
                 class-footer-line={true} />
         </g>;
     }
-
-    protected isVisible(element: ComplexNode, context: RenderingContext): boolean {
-        return context.targetKind !== 'hidden';
-    }
 }
 
 /**
  * Stateful View - demonstrates conditional rendering based on state
  */
 @injectable()
-export class StatefulNodeView implements IView {
+export class StatefulNodeView extends ShapeView {
     render(node: Readonly<StatefulNode>, context: RenderingContext, args?: IViewArgs): VNode | undefined {
         if (!this.isVisible(node, context)) {
             return undefined;
@@ -408,10 +400,6 @@ export class StatefulNodeView implements IView {
             {context.renderChildren(node)}
         </g>;
     }
-
-    protected isVisible(element: StatefulNode, context: RenderingContext): boolean {
-        return context.targetKind !== 'hidden';
-    }
 }
 
 /**
@@ -461,7 +449,7 @@ export class StyledEdgeView extends PolylineEdgeView {
  * Custom Label View - demonstrates label customization
  */
 @injectable()
-export class CustomLabelView implements IView {
+export class CustomLabelView extends ShapeView {
     render(label: Readonly<CustomLabel>, context: RenderingContext, args?: IViewArgs): VNode | undefined {
         if (!this.isVisible(label, context) || !label.text) {
             return undefined;
@@ -490,9 +478,5 @@ export class CustomLabelView implements IView {
                 {label.text}
             </text>
         </g>;
-    }
-
-    protected isVisible(element: CustomLabel, context: RenderingContext): boolean {
-        return context.targetKind !== 'hidden';
     }
 }
