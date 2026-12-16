@@ -2,11 +2,15 @@
 
 This change log covers only the client-server protocol of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/main/CHANGELOG.md) for other packages.
 
-### v2.0.0 (unreleased)
+### v2.0.0
 
- * The package is now published as ES modules only ([#515](https://github.com/eclipse-sprotty/sprotty/pull/515)): `"type": "module"` with an `exports` map that exposes only the package root. Deep imports such as `sprotty-protocol/lib/utils/geometry` no longer resolve; every module is re-exported from the root, so import from `sprotty-protocol` instead. The package still has no runtime dependencies.
+ * The package is now published as ES modules only ([#515](https://github.com/eclipse-sprotty/sprotty/pull/515)): `"type": "module"` with an `exports` map. Deep imports keep working through the `sprotty-protocol/lib/*` export pattern ([#572](https://github.com/eclipse-sprotty/sprotty/pull/572)), but now require the file extension, e.g. `sprotty-protocol/lib/utils/geometry.js`. Every module is also re-exported from the package root. The package still has no runtime dependencies.
+ * The option `needsClientLayout` sent with `RequestModelAction` was renamed to `microLayoutOnModelUpdate`, and `needsServerLayout` was removed ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)). The getters of `DiagramServer` changed accordingly. Client and server must be updated to 2.0 together.
+ * `DiagramServer` runs its layout engine, if it has one, on every model it submits. It sends a `RequestBoundsAction` only if the client also computes micro-layouts; otherwise it sends the model directly.
+ * Other server implementations must send `RequestBoundsAction` with a `requestId`, and submit the laid-out model with the same `revision`.
  * Removed the deprecated `bounds` property of `SGraph`; use `position` and `size` ([#566](https://github.com/eclipse-sprotty/sprotty/pull/566)).
  * `Deferred.resolve` takes a required value, matching the resolver type of `Promise`.
+ * `Point.normalize` no longer returns the origin for vectors of length 1, and `angleBetweenPoints` no longer returns `NaN` for some collinear vectors ([#597](https://github.com/eclipse-sprotty/sprotty/pull/597)).
 
 -----
 

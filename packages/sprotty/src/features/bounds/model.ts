@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  ********************************************************************************/
 
-import { Bounds, Dimension, isBounds, Locateable, Point } from 'sprotty-protocol';
+import { Alignable, Bounds, Dimension, isBounds, Locateable, Point } from 'sprotty-protocol';
 import { findParentByFeature } from '../../base/model/smodel-utils.js';
 import { SChildElementImpl, SModelElementImpl, SModelRootImpl, SParentElementImpl } from '../../base/model/smodel.js';
 import { DOMHelper } from '../../base/views/dom-helper.js';
@@ -37,18 +37,12 @@ export interface InternalBoundsAware {
     bounds: Bounds
 }
 
-/** @deprecated Use `InternalBoundsAware` instead. */
-export type BoundsAware = InternalBoundsAware;
-
 /**
  * Used to identify model elements that specify a layout to apply to their children.
  */
 export interface InternalLayoutContainer extends InternalLayoutableChild {
     layout: string
 }
-
-/** @deprecated Use `InternalLayoutContainer` instead. */
-export type LayoutContainer = InternalLayoutContainer;
 
 export type ModelLayoutOptions = { [key: string]: string | number | boolean };
 
@@ -57,19 +51,6 @@ export type ModelLayoutOptions = { [key: string]: string | number | boolean };
  */
 export interface InternalLayoutableChild extends InternalBoundsAware {
     layoutOptions?: ModelLayoutOptions
-}
-
-/** @deprecated Use `InternalLayoutableChild` instead. */
-export type LayoutableChild = InternalLayoutableChild;
-
-/**
- * Feature extension interface for {@link alignFeature}.
- * Used to adjust elements whose bounding box is not at the origin, e.g.
- * labels, or pre-rendered SVG figures.
- * @deprecated use the definition from `sprotty-protocol` instead.
- */
-export interface Alignable {
-    alignment: Point
 }
 
 export function isBoundsAware(element: SModelElementImpl): element is SModelElementImpl & InternalBoundsAware {

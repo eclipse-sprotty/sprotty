@@ -25,3 +25,7 @@ Publishing runs exclusively through `.github/workflows/publish.yml` (npm trusted
 - Version bumps are manual commits to `packages/*/package.json` (versions kept in lock-step by convention); the workflow triggers on `package.json` changes pushed to `main` or `maintenance/*` branches.
 - The workflow's Test step is advisory (`if: success() || failure()`) — a failing test does not block the publish; the Build CI on PRs is the actual quality gate.
 - Anything that still references ci.eclipse.org or Lerna is stale by definition and should be fixed on sight.
+
+## Amendment 2026-12-16: tests gate publishing
+
+The consequence above that calls the Test step advisory was wrong. `if: success() || failure()` only made the step run after a failed build; a failing test always failed the job and skipped Publish. The condition was removed on 2026-09-09.

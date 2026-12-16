@@ -19,7 +19,7 @@ The framework enables level-of-detail rendering but does not implement it: [#182
 3. **Smart filtering** — run graph analysis as an app-side pre-processing pass *before* diagram generation, annotating elements with a CSS-like `display` property ("values like highlight, normal, faded-out or none — none means don't render this at all", EclipseCon 2023), possibly in multiple passes. Reference implementation: [TypeFox/sprotty-view-filtering](https://github.com/TypeFox/sprotty-view-filtering).
 4. **Hierarchy + lazy loading** — for large models, represent hierarchy as nested (containment) nodes, collapse by default, and load/unload subgraph data on expand/collapse (the `expand` feature is designed for this — the whole model need not exist client-side). Hierarchy-crossing edges: "we recommend to use ports to split these connections" — collapsed containers keep their external connections visible, and layout engines handle port-split edges better. Reference implementation: [TypeFox/sprotty-nested-demo](https://github.com/TypeFox/sprotty-nested-demo).
 
-*Items 3 and 4 are application-level recipes rather than framework design, kept here as rescued history. They are candidates to move to sprotty.org once the site's performance page is verified (roadmap: website repo coordination), leaving a pointer.*
+*Items 3 and 4 are application-level recipes rather than framework design, kept here as rescued history. They are candidates to move to sprotty.org once the site's performance page is verified (see "Website repo coordination" in `docs/exec-plans/completed/ax-remediation-roadmap.md`), leaving a pointer.*
 
 ## Layout engine choice
 

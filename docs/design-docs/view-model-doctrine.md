@@ -35,7 +35,7 @@ The positive rule covers *all* diagram interaction, not just editing: **every us
 - **Rename refactoring for name labels** — editing a node's name label does "not change the diagram model here but [triggers] a semantic action, a rename, from the language server protocol, such that all the references to that element get updated."
 - **Content assist for cross-reference labels** — double-clicking such a label triggers LSP completion: the SModel carries the corresponding text offset, the completion result is inserted as text, and a wrong choice yields a normal validation error, visible in the diagram too.
 
-*The three patterns above are application-level guidance for language-server integrations, kept here as rescued history. They are candidates to move to sprotty.org (roadmap: website repo coordination), leaving the rule and a pointer.*
+*The three patterns above are application-level guidance for language-server integrations, kept here as rescued history. They are candidates to move to sprotty.org (see "Website repo coordination" in `docs/exec-plans/completed/ax-remediation-roadmap.md`), leaving the rule and a pointer.*
 
 One semantic operation, defined once on the server, surfaces in both the text editor and the diagram — the pattern GLSP later generalized as its *operations*. In language-server scenarios this hardens into the text-first rule: "the diagram is always updated from changes of the text, never the other way around" (2020 post).
 

@@ -11,8 +11,8 @@
     "layout",
     "sprotty"
   ],
-  "homepage": "https://github.com/eclipse-sprotty/sprotty-layout",
-  "bugs": "https://github.com/eclipse-sprotty/sprotty-layout/issues",
+  "homepage": "https://github.com/eclipse-sprotty/sprotty",
+  "bugs": "https://github.com/eclipse-sprotty/sprotty/issues",
   "author": {
     "name": "Eclipse Sprotty"
   },

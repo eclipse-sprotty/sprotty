@@ -1,11 +1,14 @@
 # sprotty-elk
 
-Integration of the [Eclipse Layout Kernel (ELK)](https://www.eclipse.org/elk/) with [Eclipse Sprotty](http://github.com/eclipse/sprotty). This package makes the ELK layout engine available to graph visualizations based on Sprotty. It can be used both on the frontend (with `LocalModelSource`) and on the backend (with `DiagramServer`).
+Integration of the [Eclipse Layout Kernel (ELK)](https://www.eclipse.org/elk/) with [Eclipse Sprotty](https://github.com/eclipse-sprotty/sprotty). This package makes the ELK layout engine available to graph visualizations based on Sprotty. It can be used both on the frontend (with `LocalModelSource`) and on the backend (with `DiagramServer`).
 
 ## Build
 
+This package is built together with the other Sprotty packages. Run the following in the repository root:
+
 ```bash
 npm install
+npm run build
 ```
 
 The project is built with [GitHub Actions](https://github.com/eclipse-sprotty/sprotty/actions).

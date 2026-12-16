@@ -2,7 +2,8 @@
     "$schema": "https://json.schemastore.org/tsconfig",
     "compilerOptions": {
       "target": "ES2022",
-      "module": "commonjs",
+      "module": "esnext",
+      "moduleResolution": "bundler",
       "esModuleInterop": true,
       "sourceMap": true,
       "experimentalDecorators": true,

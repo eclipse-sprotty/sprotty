@@ -18,7 +18,7 @@
 import { svg } from 'sprotty';
 import { injectable, injectFromBase } from 'inversify';
 import { VNode } from 'snabbdom';
-import { IView, RenderingContext, IViewArgs, PolylineEdgeView, ShapeView } from 'sprotty';
+import { RenderingContext, IViewArgs, PolylineEdgeView, ShapeView } from 'sprotty';
 import {
     ServerLayoutNode,
     LayoutEdge
@@ -54,7 +54,7 @@ export class ClientLayoutNodeView extends ShapeView {
  * Server Layout Node View - Minimal content, positioned by algorithms
  */
 @injectable()
-export class ServerLayoutNodeView implements IView {
+export class ServerLayoutNodeView extends ShapeView {
     render(node: Readonly<ServerLayoutNode>, context: RenderingContext, args?: IViewArgs): VNode | undefined {
         if (!this.isVisible(node, context)) {
             return undefined;
@@ -116,10 +116,6 @@ export class ServerLayoutNodeView implements IView {
                 </text>
             )}
         </g>;
-    }
-
-    protected isVisible(element: ServerLayoutNode, context: RenderingContext): boolean {
-        return context.targetKind !== 'hidden';
     }
 
     protected getNodeIcon(nodeType?: string): string {

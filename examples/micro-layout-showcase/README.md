@@ -43,7 +43,7 @@ This example demonstrates the micro-layout concepts in Sprotty, showing how to a
 ### Layout Controls
 
 - **Layout Type**: Switch between VBox, HBox, and Stack layouts
-- **Alignment**: Control horizontal and vertical alignment (disabled for primary layout direction)
+- **Alignment**: Control horizontal and vertical alignment (VBox only uses the horizontal one, HBox only the vertical one)
 - **Padding**: Adjust spacing around children with sliders (0-50px)
 - **Size Options**: Set minimum dimensions and container resizing behavior
 
@@ -126,11 +126,27 @@ document.querySelectorAll('input[name="layout"]').forEach(radio => {
 
 ## Running the Example
 
-1. Open `micro-layout-showcase.html` in a web browser
-2. Observe the different layout types in the demo cards
-3. Use the interactive controls on the right to modify the blue card
-4. Try different presets to see common layout patterns
-5. Experiment with various combinations to understand how layout options work together
+1. **Build the example:**
+
+   ```bash
+   npm run build
+   ```
+
+2. **Start the development server:**
+
+   ```bash
+   npm start -w examples
+   ```
+
+3. **Open in browser:**
+   Navigate to `http://localhost:8080/micro-layout-showcase/micro-layout-showcase.html`
+
+Then:
+
+- Observe the different layout types in the demo cards
+- Use the interactive controls on the right to modify the blue card
+- Try different presets to see common layout patterns
+- Experiment with various combinations to understand how layout options work together
 
 ## Related Documentation
 

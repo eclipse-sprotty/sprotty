@@ -15,14 +15,14 @@ This example demonstrates the different approaches to styling diagram elements i
 - **Elements:** Database, Router, and Host (second row)
 - **Concept:** Nodes with different types get additional CSS classes based on their subtype
 - **Types:** `node:server`, `node:router`, `node:database`
-- **CSS:** `.sprotty-node.server { ... }`, `.sprotty-node.router { ... }`, etc.
+- **CSS:** `.server .sprotty-node { ... }`, `.router .sprotty-node { ... }`, etc.
 
 ### 3. Custom CSS Classes
 
 - **Elements:** Critical Server (third row, left)
 - **Concept:** Individual nodes can specify custom CSS classes via the `cssClasses` property
 - **Classes:** `['critical-system', 'high-priority']`
-- **CSS:** `.sprotty-node.critical-system { ... }`, `.sprotty-node.high-priority { ... }`
+- **CSS:** `.critical-system .sprotty-node { ... }`, `.high-priority .sprotty-node { ... }`
 
 ### 4. Conditional Styling
 
@@ -48,10 +48,26 @@ This example demonstrates the different approaches to styling diagram elements i
 
 ## Running the Example
 
-1. Open `styling-showcase.html` in a web browser
-2. Observe the different styling approaches in each section
-3. Click "Change Load Percentage" to see conditional styling in action
-4. Click and hover on the Gateway node to see interactive styling
+1. **Build the example:**
+
+   ```bash
+   npm run build
+   ```
+
+2. **Start the development server:**
+
+   ```bash
+   npm start -w examples
+   ```
+
+3. **Open in browser:**
+   Navigate to `http://localhost:8080/styling-showcase/styling-showcase.html`
+
+Then:
+
+- Observe the different styling approaches in each section
+- Click "Change Load Percentage" to see conditional styling in action
+- Click and hover on the Gateway node to see interactive styling
 
 ## File Structure
 
