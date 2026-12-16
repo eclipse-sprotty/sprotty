@@ -32,7 +32,7 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['text', 'html'],
-            include: ['packages/*'],
+            include: ['packages/*/src/**'],
         },
         include: ['**/*.spec.ts', '**/*.spec.tsx']
     }

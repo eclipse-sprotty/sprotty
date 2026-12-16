@@ -11,17 +11,17 @@
     "coverage": "vitest run --coverage --config vite.config.mts"
   },
   "devDependencies": {
-    "@types/node": "~24.0.0",
+    "@types/node": "~24.19.5",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
-    "@vitest/coverage-v8": "~4.1.11",
+    "@vitest/coverage-v8": "~5.1.2",
     "concurrently": "~10.1.0",
     "eslint": "^8.56.0",
     "semver": "^7.5.4",
     "shx": "^0.4.0",
     "typescript": "~5.9.2",
-    "vite": "~8.3.4",
-    "vitest": "~4.1.11"
+    "vite": "~8.4.4",
+    "vitest": "~5.1.2"
   },
   "resolutions": {
     "vite": "~8.3.4"
