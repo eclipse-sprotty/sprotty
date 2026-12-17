@@ -1,15 +1,15 @@
 {
   "name": "sprotty-examples",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": "true",
   "type": "module",
   "dependencies": {
     "@vscode/codicons": "^0.0.45",
     "express": "^5.2.1",
     "inversify": "~8.2",
-    "sprotty": "^1.4.0",
-    "sprotty-elk": "^1.4.0",
-    "sprotty-library": "^1.4.0",
+    "sprotty": "^2.0.0",
+    "sprotty-elk": "^2.0.0",
+    "sprotty-library": "^2.0.0",
     "ws": "^8.23.1"
   },
   "devDependencies": {
