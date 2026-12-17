@@ -12,6 +12,13 @@ on:
       - 'maintenance/*'
     paths:
       - '**/package.json'
+  # Manual runs, e.g. to retry a failed publish; the publish environment limits them to main and maintenance/*
+  workflow_dispatch:
+    inputs:
+      verbose:
+        description: 'Pass --verbose to npm publish (a failed run then shows the npm OIDC token exchange result)'
+        type: boolean
+        default: false
 
 jobs:
   publish:
@@ -48,3 +55,4 @@ jobs:
             packages/sprotty-library
             packages/sprotty-protocol
             packages/generator-sprotty
+          verbose: ${{ inputs.verbose || false }}

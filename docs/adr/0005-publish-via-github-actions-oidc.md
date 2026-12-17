@@ -29,3 +29,7 @@ Publishing runs exclusively through `.github/workflows/publish.yml` (npm trusted
 ## Amendment 2026-12-16: tests gate publishing
 
 The consequence above that calls the Test step advisory was wrong. `if: success() || failure()` only made the step run after a failed build; a failing test always failed the job and skipped Publish. The condition was removed on 2026-09-09.
+
+## Amendment 2026-12-17: manual runs with verbose npm output
+
+Besides the `package.json` push trigger above, the workflow has a `workflow_dispatch` trigger with a `verbose` input (off by default), so a maintainer can retry a failed publish without a version commit. The `publish` environment still gates manual runs: its branch policy allows only `main` and `maintenance/*`, and its required reviewers approve every run. `verbose` passes `--verbose` to `npm publish`. npm logs a failed OIDC token exchange only at that level and then falls back to the placeholder token from `actions/setup-node`, so without it the failure shows up as a bare `E404` on the PUT — which is how the first 2.0.0 publish attempt failed on 2026-12-17.
