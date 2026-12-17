@@ -12,7 +12,7 @@
 - [ ] After 2.0: re-evaluate the snabbdom `~3.5.1` pin — its rationale (pure-ESM snabbdom vs. CommonJS sprotty, #418) lapsed with the ESM migration (ADR-0006).
 - [x] Post-ESM dependency upgrades explicitly deferred in #515 ("Upgrading dependencies will come in a future PR"): autocompleter 10 (#572), yeoman-generator 10 (#598), elkjs 0.12 (#603). The inversify and snabbdom ranges have their own items above.
 - [x] Remove the API deprecated since 1.0 in one sweep, per ADR-0003 (#566, merged 2026-09-04; the per-symbol replacement list is in the `sprotty` changelog).
-- [ ] At release: change the `sprotty` range in the generator template (`packages/generator-sprotty/sprotty-local-template/package.json`) from `^1.0.0` to `^2.0.0`. Until then, generated projects install inversify 6 next to 8.
+- [x] At release: change the `sprotty` range in the generator template (`packages/generator-sprotty/sprotty-local-template/package.json`) from `^1.0.0` to `^2.0.0`. Missed in generator-sprotty 2.0.0, fixed in 2.0.1; `test/generator-template.spec.ts` now guards it.
 - [ ] Release a matching `sprotty-server`: it still reads `needsClientLayout`/`needsServerLayout` and sends `RequestBoundsAction` without a `requestId`, which 2.0 clients reject (#593).
 - [ ] Update sprotty.org to the 2.0 API.
 - [ ] After 2.0: publish 1.5.0, which announces the deprecation of `needsClientLayout` and `needsServerLayout`.
@@ -24,6 +24,7 @@
 - 2026-09-09: Deprecated-API sweep closed against #566 while working off the changelog backlog; the generator template's `sprotty: ^1.0.0` range still needs to move to `^2.0.0` at release.
 - 2026-12-03: `generator-sprotty` moved to `yeoman-generator` 10 and ESM to drop vulnerable `@octokit` packages (#594, #595), amending ADR-0006. Breaking for generator users: it now needs Node `^22.18.0 || >=24.11.0` and `yo` ≥ 5.0.0 — the generator's v2.0.0 changelog must call this out at release.
 - 2026-12-16: Merged since the last entry: pointer capture (#584), the layout option changes (#593), the simplified diagram API (#585, ADR-0008), `Symbol.for` (#582), elkjs 0.12 (#603) and autocompleter 10 (#572). The v2.0.0 changelogs were checked against the merged PRs and completed.
+- 2026-12-17: The 2.0.0 packages are on npm, but generator-sprotty 2.0.0 shipped its template with `sprotty: ^1.0.0`, so generated projects got Sprotty 1.x. The template now depends on `sprotty` and `sprotty-protocol` `^2.0.0` (it imports both), and the generator moves to 2.0.1 for a patch release.
 
 ## Decision log
 

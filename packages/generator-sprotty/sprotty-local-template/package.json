@@ -3,7 +3,8 @@
     "description": "Please enter a brief description here",
     "dependencies": {
       "inversify": "~8.2",
-      "sprotty": "^1.0.0"
+      "sprotty": "^2.0.0",
+      "sprotty-protocol": "^2.0.0"
     },
     "devDependencies": {
       "typescript": "~5.9.3",
