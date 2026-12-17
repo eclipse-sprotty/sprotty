@@ -4,7 +4,7 @@
   "private": "true",
   "type": "module",
   "dependencies": {
-    "@vscode/codicons": "^0.0.33",
+    "@vscode/codicons": "^0.0.45",
     "express": "^5.2.1",
     "inversify": "~8.2",
     "sprotty": "^1.4.0",
@@ -13,17 +13,17 @@
     "ws": "^8.23.1"
   },
   "devDependencies": {
-    "@types/express": "^4.17.18",
+    "@types/express": "^5.0.6",
     "@types/webpack-env": "^1.18.2",
     "@types/ws": "^8.5.6",
     "circular-dependency-plugin": "^5.2.2",
-    "css-loader": "^6.8.1",
+    "css-loader": "^7.1.5",
     "file-loader": "^6.2.0",
-    "source-map-loader": "^4.0.1",
-    "style-loader": "^3.3.3",
+    "source-map-loader": "^5.0.0",
+    "style-loader": "^4.0.0",
     "ts-loader": "^9.4.4",
     "webpack": "^5.88.2",
-    "webpack-cli": "^5.1.4"
+    "webpack-cli": "^7.3.3"
   },
   "scripts": {
     "clean": "shx rm -fr lib artifacts *.tsbuildinfo",
