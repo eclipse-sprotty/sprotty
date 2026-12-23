@@ -15,6 +15,11 @@
  ********************************************************************************/
 import {interfaces} from "inversify";
 
+/**
+ * Check whether the given constructor is decorated with `@injectable()`.
+ *
+ * @deprecated Will be removed in 2.0 without a replacement, because it relies on metadata that InversifyJS 8 does not provide.
+ */
 export function isInjectable(constr: interfaces.Newable<unknown>| Function ): boolean {
     return Reflect.getMetadata('inversify:paramtypes', constr) !== undefined;
 }
