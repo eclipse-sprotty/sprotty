@@ -264,7 +264,7 @@ export namespace SetBoundsAction {
  * Sent from the model source to the client to request bounds for the given model. The model is
  * rendered invisibly so the bounds can derived from the DOM. The response is a ComputedBoundsAction.
  * This hidden rendering round-trip is necessary if the client is responsible for parts of the layout
- * (see `needsClientLayout` viewer option).
+ * (see `microLayoutOnModelUpdate` viewer option).
  */
 export interface RequestBoundsAction extends RequestAction<ComputedBoundsAction> {
     kind: typeof RequestBoundsAction.KIND

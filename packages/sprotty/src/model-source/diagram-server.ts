@@ -26,6 +26,7 @@ import { ActionHandlerRegistry } from '../base/actions/action-handler';
 import { ICommand } from '../base/commands/command';
 import { SetModelCommand } from '../base/features/set-model';
 import { TYPES } from '../base/types';
+import { resolveMicroLayoutOption } from '../base/views/viewer-options';
 import { RequestBoundsCommand } from '../features/bounds/bounds-manipulation';
 import { UpdateModelCommand } from '../features/update/update-model';
 import { ILogger } from '../utils/logging';
@@ -164,10 +165,16 @@ export abstract class DiagramServerProxy extends ModelSource {
     }
 
     protected handleRequestModel(action: RequestModelAction): boolean {
+        // Options given with the action take precedence over the viewer options, even if only the deprecated key is used.
+        const microLayout = action.options?.microLayoutOnModelUpdate
+            ?? action.options?.needsClientLayout
+            ?? resolveMicroLayoutOption(this.viewerOptions);
         const newOptions = {
-            needsClientLayout: this.viewerOptions.needsClientLayout,
             needsServerLayout: this.viewerOptions.needsServerLayout,
-            ...action.options
+            ...action.options,
+            microLayoutOnModelUpdate: microLayout,
+            // Servers that predate 1.5 only know this key
+            needsClientLayout: microLayout
         };
         const newAction = {
             ...action,

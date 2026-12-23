@@ -36,9 +36,23 @@ export interface ViewerOptions {
     popupClass: string
     /** CSS class added to popup boxes when they are closed. */
     popupClosedClass: string
-    /** Whether client layouts need to be computed by Sprotty. This activates a hidden rendering cycle. */
+    /**
+     * Whether model sources request a hidden rendering cycle before each model update: element bounds are
+     * measured in the DOM and the micro-layouts named in the `layout` property of containers are applied.
+     * If this option is not set, `needsClientLayout` is used instead.
+     */
+    microLayoutOnModelUpdate?: boolean
+    /**
+     * Whether client layouts need to be computed by Sprotty. This activates a hidden rendering cycle.
+     * Ignored if `microLayoutOnModelUpdate` is set.
+     * @deprecated Use `microLayoutOnModelUpdate` instead.
+     */
     needsClientLayout: boolean
-    /** Whether the model source needs to invoke a layout engine after a model update. */
+    /**
+     * Whether the model source needs to invoke a layout engine after a model update.
+     * @deprecated This option still controls the server layout in 1.x, but it will be removed in 2.0 without
+     * a replacement: a layout engine will then run whenever one is bound.
+     */
     needsServerLayout: boolean
     /** Delay for opening a popup box after mouse hovering an element. */
     popupOpenDelay: number
@@ -68,6 +82,14 @@ export const defaultViewerOptions: () => ViewerOptions = () => ({
     horizontalScrollLimits: { min: -100_000, max: 100_000 },
     verticalScrollLimits: { min: -100_000, max: 100_000 }
 });
+
+/**
+ * Resolve the effective value of `microLayoutOnModelUpdate`, falling back to the deprecated `needsClientLayout`.
+ * @internal
+ */
+export function resolveMicroLayoutOption(options: ViewerOptions): boolean {
+    return options.microLayoutOnModelUpdate ?? options.needsClientLayout;
+}
 
 /**
  * Utility function to partially set viewer options. Default values (from `defaultViewerOptions`) are used for

@@ -135,6 +135,41 @@ describe('DiagramServer', () => {
         });
     });
 
+    it('accepts microLayoutOnModelUpdate, which takes precedence over needsClientLayout', async () => {
+        const cases = [
+            { options: { microLayoutOnModelUpdate: false }, expected: false },
+            { options: { microLayoutOnModelUpdate: true }, expected: true },
+            { options: { microLayoutOnModelUpdate: false, needsClientLayout: true }, expected: false },
+            { options: { microLayoutOnModelUpdate: true, needsClientLayout: false }, expected: true },
+            { options: {}, expected: true }
+        ];
+        for (const { options, expected } of cases) {
+            const { server, dispatched } = createServer();
+            await server.accept(<RequestModelAction>{ kind: RequestModelAction.KIND, options, requestId: 'req1' });
+            expect(server.microLayoutOnModelUpdate).to.equal(expected);
+            expect(server.needsClientLayout).to.equal(expected);
+            expect(dispatched.map(a => a.kind)).to.deep.equal([expected ? RequestBoundsAction.KIND : SetModelAction.KIND]);
+        }
+    });
+
+    it('respects subclasses that override the deprecated needsClientLayout', async () => {
+        class FixedLayoutServer extends DiagramServer {
+            override get needsClientLayout(): boolean {
+                return false;
+            }
+        }
+        const dispatched: Action[] = [];
+        const server = new FixedLayoutServer(async a => { dispatched.push(a); }, {
+            DiagramGenerator: { generate: () => ({ type: 'root', id: 'root' }) }
+        });
+        await server.accept(<RequestModelAction>{
+            kind: RequestModelAction.KIND,
+            options: { microLayoutOnModelUpdate: true, needsClientLayout: true },
+            requestId: 'req1'
+        });
+        expect(dispatched.map(a => a.kind)).to.deep.equal([SetModelAction.KIND]);
+    });
+
     it('requests bounds with client and server layout, then processes the bounds', async () => {
         const { server, dispatched } = createServer();
         server.accept(<RequestModelAction>{

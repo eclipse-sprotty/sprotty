@@ -27,6 +27,7 @@ import { SModelIndex, findElement } from 'sprotty-protocol/lib/utils/model-utils
 import { ILogger } from '../utils/logging';
 import { FluentIterable } from '../utils/iterable';
 import { TYPES } from '../base/types';
+import { resolveMicroLayoutOption } from '../base/views/viewer-options';
 import { ActionHandlerRegistry } from '../base/actions/action-handler';
 import { EMPTY_ROOT } from '../base/model/smodel-factory';
 import { applyMatches, Match } from '../features/update/model-matching';
@@ -135,11 +136,11 @@ export class LocalModelSource extends ModelSource {
     }
 
     /**
-     * If client layout is active, run a `RequestBoundsAction` and wait for the resulting
+     * If `microLayoutOnModelUpdate` is active, run a `RequestBoundsAction` and wait for the resulting
      * `ComputedBoundsAction`, otherwise call `doSubmitModel(…)` directly.
      */
     protected async submitModel(newRoot: SModelRoot, update: boolean | Match[], cause?: Action): Promise<void> {
-        if (this.viewerOptions.needsClientLayout) {
+        if (resolveMicroLayoutOption(this.viewerOptions)) {
             const computedBounds = await this.actionDispatcher.request<ComputedBoundsAction>(RequestBoundsAction.create(newRoot));
             const index = this.computedBoundsApplicator.apply(this.currentRoot, computedBounds);
             await this.doSubmitModel(newRoot, update, cause, index);

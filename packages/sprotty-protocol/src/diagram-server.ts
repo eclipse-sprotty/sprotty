@@ -73,16 +73,30 @@ export class DiagramServer {
     }
 
     /**
-     * Whether the client needs to compute the layout of parts of the model. This affects the behavior
-     * of `submitModel`.
+     * Whether the client measures bounds and applies micro-layouts in a hidden rendering before the model
+     * is shown. This affects the behavior of `submitModel`.
      *
      * This setting is determined by the `DiagramOptions` that are received with the `RequestModelAction`
-     * from the client. If the client does not specify whether it needs client layout, the default value
-     * is `true`.
+     * from the client. If the client specifies neither `microLayoutOnModelUpdate` nor the deprecated
+     * `needsClientLayout`, the default value is `true`.
+     */
+    get microLayoutOnModelUpdate(): boolean {
+        // Delegate to the deprecated property so that subclasses overriding it keep working
+        return this.needsClientLayout;
+    }
+
+    /**
+     * Whether the client needs to compute the layout of parts of the model.
+     *
+     * @deprecated Use `microLayoutOnModelUpdate` instead.
      */
     get needsClientLayout(): boolean {
-        if (this.state.options && this.state.options.needsClientLayout !== undefined) {
-            return !!this.state.options.needsClientLayout;
+        const options = this.state.options;
+        if (options && options.microLayoutOnModelUpdate !== undefined) {
+            return !!options.microLayoutOnModelUpdate;
+        }
+        if (options && options.needsClientLayout !== undefined) {
+            return !!options.needsClientLayout;
         }
         return true;
     }
@@ -94,6 +108,9 @@ export class DiagramServer {
      * This setting is determined by the `DiagramOptions` that are received with the `RequestModelAction`
      * from the client. If the client does not specify whether it needs server layout, the default value
      * is `false`.
+     *
+     * @deprecated This setting still controls the server layout in 1.x, but it will be removed in 2.0 without
+     * a replacement: the layout engine will then run whenever one is available.
      */
     get needsServerLayout(): boolean {
         if (this.state.options && this.state.options.needsServerLayout !== undefined) {
@@ -199,7 +216,7 @@ export class DiagramServer {
      * Submit a model to the client after it has been updated in the server state.
      */
      protected async submitModel(newRoot: SModelRoot, update: boolean, cause?: Action): Promise<void> {
-        if (this.needsClientLayout) {
+        if (this.microLayoutOnModelUpdate) {
             if (!this.needsServerLayout) {
                 // In this case the client won't send us the computed bounds
                 this.dispatch({ kind: RequestBoundsAction.KIND, newRoot });

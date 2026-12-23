@@ -272,6 +272,17 @@ describe('LocalModelSource', () => {
         expect(dispatcher.actions).to.have.lengthOf(2);
     });
 
+    it('prefers microLayoutOnModelUpdate over needsClientLayout', () => {
+        for (const microLayoutOnModelUpdate of [true, false]) {
+            const container = setup({ microLayoutOnModelUpdate, needsClientLayout: !microLayoutOnModelUpdate });
+            const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
+            const dispatcher = container.get<MockActionDispatcher>(TYPES.IActionDispatcher);
+            modelSource.setModel({ type: 'root', id: 'root' });
+            expect(dispatcher.actions.map(a => a.kind)).to.deep.equal(
+                [microLayoutOnModelUpdate ? RequestBoundsAction.KIND : SetModelAction.KIND]);
+        }
+    });
+
     it('resolves promises in dynamic mode', async () => {
         const container = setup({ needsClientLayout: true });
         const modelSource = container.get<LocalModelSource>(TYPES.ModelSource);
