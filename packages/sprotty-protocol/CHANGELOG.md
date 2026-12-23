@@ -2,7 +2,7 @@
 
 This change log covers only the client-server protocol of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/master/CHANGELOG.md) for other packages.
 
-### v1.5.0
+### v1.5.0 (Dec. 2026)
 
  * `DiagramServer` accepts the option `microLayoutOnModelUpdate` sent with `RequestModelAction`, which replaces `needsClientLayout` as in 2.0, and has a new getter of the same name ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)). If a client sends both options, the new one takes precedence.
  * The getters `needsClientLayout` and `needsServerLayout` of `DiagramServer` are deprecated. The corresponding options still work as before, but they are removed in 2.0, where `DiagramServer` runs its layout engine whenever it has one.

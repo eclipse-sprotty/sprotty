@@ -2,7 +2,7 @@
 
 This change log covers only the client part of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/master/CHANGELOG.md) for other packages.
 
-### v1.5.0
+### v1.5.0 (Dec. 2026)
 
 This release brings features and bug fixes of v2.0.0 to the 1.x line and helps to prepare applications for the update to 2.0. It is still published as CommonJS and uses InversifyJS 6.
 
