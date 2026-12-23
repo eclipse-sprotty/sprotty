@@ -1,0 +1,56 @@
+name: Publish
+
+permissions:
+  contents: read
+  id-token: write
+
+on:
+  push:
+    # Only trigger on changes to package.json files in the 1.x maintenance branch
+    branches:
+      - 'maintenance/1.x'
+    paths:
+      - '**/package.json'
+
+jobs:
+  publish:
+    name: Sprotty Publish
+    runs-on: ubuntu-latest
+    environment: publish
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98 # v6.0.2
+
+      - name: Use Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24.19.0'
+          registry-url: 'https://registry.npmjs.org'
+
+      # Installing also builds all packages through the `prepare` script
+      - name: Build
+        shell: bash
+        run: yarn install --frozen-lockfile
+
+      - name: Test
+        shell: bash
+        run: yarn test
+
+      # TypeFox/gh-publish-npm, which is used on the main branch, skips versions lower than the `latest` tag,
+      # so it cannot publish 1.x versions. The separate tag keeps `latest` on the current major version.
+      # Dependencies are published before their dependents.
+      - name: Publish
+        shell: bash
+        env:
+          NPM_TAG: v1-latest
+        run: |
+          for name in sprotty-protocol sprotty sprotty-elk sprotty-library generator-sprotty; do
+            version=$(node -p "require('./packages/$name/package.json').version")
+            if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+              echo "$name@$version is already published. Skipping."
+            else
+              echo "Publishing $name@$version with tag $NPM_TAG"
+              (cd "packages/$name" && npm publish --tag "$NPM_TAG" --provenance --access public)
+            fi
+          done
