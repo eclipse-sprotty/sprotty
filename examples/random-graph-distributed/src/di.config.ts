@@ -37,7 +37,8 @@ export default (containerId: string) => {
         configureModelElement(container, 'label', SLabelImpl, SLabelView);
 
         configureViewerOptions(context, {
-            needsClientLayout: false,
+            microLayoutOnModelUpdate: false,
+            // Deprecated, but required with 1.x servers: the layout engine runs on the server
             needsServerLayout: true,
             baseDiv: containerId
         });

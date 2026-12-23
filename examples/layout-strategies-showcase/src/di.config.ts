@@ -118,8 +118,7 @@ export const clientLayoutModule = new ContainerModule((bind, unbind, isBound, re
 
     // Configure for client-side layout only
     configureViewerOptions(context, {
-        needsClientLayout: true,
-        needsServerLayout: false,
+        microLayoutOnModelUpdate: true,
         baseDiv: 'sprotty'
     });
 
@@ -166,8 +165,7 @@ export const serverLayoutModule = new ContainerModule((bind, unbind, isBound, re
 
     // Configure for server-side layout only
     configureViewerOptions(context, {
-        needsClientLayout: false,
-        needsServerLayout: true,
+        microLayoutOnModelUpdate: false,
         baseDiv: 'sprotty'
     });
 
@@ -205,8 +203,7 @@ export const hybridLayoutModule = new ContainerModule((bind, unbind, isBound, re
 
     // Configure for both client and server layout
     configureViewerOptions(context, {
-        needsClientLayout: true,
-        needsServerLayout: true,
+        microLayoutOnModelUpdate: true,
         baseDiv: 'sprotty'
     });
 
