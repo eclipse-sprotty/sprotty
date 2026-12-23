@@ -22,7 +22,7 @@
     "directory": "packages/sprotty-protocol"
   },
   "volta": {
-    "node": "18.19.0",
+    "node": "24.19.0",
     "yarn": "1.22.21"
   },
   "scripts": {
