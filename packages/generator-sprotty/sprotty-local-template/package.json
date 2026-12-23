@@ -4,7 +4,7 @@
     "dependencies": {
       "inversify": "^6.1.3",
       "reflect-metadata": "^0.2.2",
-      "sprotty": "^1.0.0"
+      "sprotty": "^1.5.0"
     },
     "devDependencies": {
       "typescript": "~5.2.2",
