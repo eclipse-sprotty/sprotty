@@ -15,7 +15,7 @@
 - [x] At release: change the `sprotty` range in the generator template (`packages/generator-sprotty/sprotty-local-template/package.json`) from `^1.0.0` to `^2.0.0`. Missed in generator-sprotty 2.0.0, fixed in 2.0.1; `test/generator-template.spec.ts` now guards it.
 - [ ] Release a matching `sprotty-server`: it still reads `needsClientLayout`/`needsServerLayout` and sends `RequestBoundsAction` without a `requestId`, which 2.0 clients reject (#593).
 - [ ] Update sprotty.org to the 2.0 API.
-- [ ] After 2.0: publish 1.5.0, which announces the deprecation of `needsClientLayout` and `needsServerLayout`.
+- [x] After 2.0: publish 1.5.0, which announces the deprecation of `needsClientLayout` and `needsServerLayout` (on npm since 2026-12-23).
 
 ## Progress log
 

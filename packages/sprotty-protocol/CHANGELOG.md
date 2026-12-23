@@ -4,13 +4,24 @@ This change log covers only the client-server protocol of Sprotty. See [here](ht
 
 ### v2.0.0
 
+The bug fixes listed under v1.5.0 are included in this release as well.
+
  * The package is now published as ES modules only ([#515](https://github.com/eclipse-sprotty/sprotty/pull/515)): `"type": "module"` with an `exports` map. Deep imports keep working through the `sprotty-protocol/lib/*` export pattern ([#572](https://github.com/eclipse-sprotty/sprotty/pull/572)), but now require the file extension, e.g. `sprotty-protocol/lib/utils/geometry.js`. Every module is also re-exported from the package root. The package still has no runtime dependencies.
- * The option `needsClientLayout` sent with `RequestModelAction` was renamed to `microLayoutOnModelUpdate`, and `needsServerLayout` was removed ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)). The getters of `DiagramServer` changed accordingly. Client and server must be updated to 2.0 together.
+ * The options `needsClientLayout` and `needsServerLayout` sent with `RequestModelAction`, deprecated in v1.5.0, were removed together with the corresponding getters of `DiagramServer` ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)). Use `microLayoutOnModelUpdate` instead of `needsClientLayout`. Client and server must be updated to 2.0 together.
  * `DiagramServer` runs its layout engine, if it has one, on every model it submits. It sends a `RequestBoundsAction` only if the client also computes micro-layouts; otherwise it sends the model directly.
  * Other server implementations must send `RequestBoundsAction` with a `requestId`, and submit the laid-out model with the same `revision`.
  * Removed the deprecated `bounds` property of `SGraph`; use `position` and `size` ([#566](https://github.com/eclipse-sprotty/sprotty/pull/566)).
  * `Deferred.resolve` takes a required value, matching the resolver type of `Promise`.
+
+-----
+
+### v1.5.0 (Dec. 2026)
+
+ * `DiagramServer` accepts the option `microLayoutOnModelUpdate` sent with `RequestModelAction`, which replaces `needsClientLayout` as in 2.0, and has a new getter of the same name ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)). If a client sends both options, the new one takes precedence.
+ * The getters `needsClientLayout` and `needsServerLayout` of `DiagramServer` are deprecated. The corresponding options still work as before, but they are removed in 2.0, where `DiagramServer` runs its layout engine whenever it has one.
  * `Point.normalize` no longer returns the origin for vectors of length 1, and `angleBetweenPoints` no longer returns `NaN` for some collinear vectors ([#597](https://github.com/eclipse-sprotty/sprotty/pull/597)).
+
+Fixed issues and closed PRs: https://github.com/eclipse-sprotty/sprotty/milestone/16?closed=1
 
 -----
 
