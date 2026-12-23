@@ -2,6 +2,43 @@
 
 This change log covers only the client part of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/master/CHANGELOG.md) for other packages.
 
+### v1.5.0
+
+This release brings features and bug fixes of v2.0.0 to the 1.x line and helps to prepare applications for the update to 2.0. It is still published as CommonJS and uses InversifyJS 6.
+
+**Layout options** ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593))
+
+ * The new viewer option `microLayoutOnModelUpdate` replaces `needsClientLayout`, as in 2.0. It is optional and has no default value. If it is set, it takes precedence over `needsClientLayout`.
+ * The viewer options `needsClientLayout` and `needsServerLayout` are deprecated. Both still work as before, but they are removed in 2.0, where a layout engine runs whenever one is bound. `LocalModelSource` already behaves that way and ignores `needsServerLayout`.
+ * `DiagramServerProxy` sends the option to the server with the new and the old name, so servers based on earlier 1.x versions keep working. A `DiagramServer` of version 1.5 prefers the new name: code that modifies `needsClientLayout` in the options of a `RequestModelAction` on its way to the server needs to modify `microLayoutOnModelUpdate` as well.
+
+**Other deprecations**
+
+ * `isInjectable` is deprecated. It is removed in 2.0 without a replacement, because InversifyJS 8 does not provide the metadata it relies on ([#561](https://github.com/eclipse-sprotty/sprotty/pull/561)).
+
+**New features**
+
+ * Touch support ([#475](https://github.com/eclipse-sprotty/sprotty/pull/475)): the new `TouchTool` dispatches touch events to `ITouchListener` implementations bound to `TYPES.ITouchListener`. `ScrollMouseListener` implements it, so the viewport can be panned with one finger and zoomed with a two-finger pinch.
+ * Pointer event support ([#488](https://github.com/eclipse-sprotty/sprotty/pull/488)): the new `PointerTool` dispatches pointer events, including `gotpointercapture` and `lostpointercapture`, to `IPointerListener` implementations bound to `TYPES.IPointerListener`; `PointerListener` is a no-op base class. The new `PointerCaptureListener`, bound by default, captures the pointer on mouse and pen drags, so dragging an element or the viewport continues when the cursor leaves the diagram ([#584](https://github.com/eclipse-sprotty/sprotty/pull/584)). The built-in listeners still react to mouse events.
+ * Holding Shift while using the mouse wheel scrolls the viewport horizontally ([#502](https://github.com/eclipse-sprotty/sprotty/pull/502)), except on macOS, where the system already maps Shift + wheel to horizontal scrolling.
+ * Viewport animations that change the zoom level now interpolate scroll and zoom consistently, so the diagram no longer drifts along a curve while zooming ([#510](https://github.com/eclipse-sprotty/sprotty/pull/510)).
+ * The new interface `IMouseListener` allows mouse listeners that do not extend `MouseListener` ([#583](https://github.com/eclipse-sprotty/sprotty/pull/583)). They are bound to `TYPES.MouseListener` as before.
+
+**Fixed bugs**
+
+ * Edge labels honor the positions assigned by a layout engine instead of snapping to the edge midpoint ([#533](https://github.com/eclipse-sprotty/sprotty/pull/533)). This can change the appearance of existing diagrams: it affects labels that have a position, but no `edgePlacement`, and that are not moveable.
+ * SVG export no longer copies `block-size` from the hidden rendering, which shrank the exported image ([#540](https://github.com/eclipse-sprotty/sprotty/pull/540)).
+ * Bounds collected during hidden renderings that were not triggered by a `RequestBoundsAction` (e.g. an SVG export) no longer leak into the next `ComputedBoundsAction` ([#542](https://github.com/eclipse-sprotty/sprotty/pull/542)).
+ * The command palette builds its suggestion entries with DOM APIs instead of `innerHTML` ([#548](https://github.com/eclipse-sprotty/sprotty/pull/548)). HTML markup in the label of an action is now shown as text.
+ * `CommandPaletteActionProviderRegistry` no longer fails when no provider is registered, and `ExpandButtonView` sets the `enabled` class according to `button.enabled` instead of unconditionally ([#569](https://github.com/eclipse-sprotty/sprotty/pull/569)).
+ * The symbols in `TYPES` and the feature symbols are created with `Symbol.for`, so they stay identical when an application loads more than one copy of Sprotty ([#582](https://github.com/eclipse-sprotty/sprotty/pull/582)).
+ * Fitting the diagram to a canvas with zero width or height no longer produces an invalid viewport; the action is skipped with a warning ([#596](https://github.com/eclipse-sprotty/sprotty/pull/596)).
+ * Animations no longer apply their end state twice, and a command whose animation fails no longer blocks the commands after it ([#574](https://github.com/eclipse-sprotty/sprotty/pull/574)).
+
+Fixed issues and closed PRs: https://github.com/eclipse-sprotty/sprotty/milestone/16?closed=1
+
+-----
+
 ### v1.4.0 (Dec. 2024)
 
  * Updated dependency to `inversify` ([#477](https://github.com/eclipse-sprotty/sprotty/pull/477)):  version constraint is now `^6.1.3` in all sprotty packages.

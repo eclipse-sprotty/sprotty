@@ -2,6 +2,14 @@
 
 This change log covers only the `elkjs` layout of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/master/CHANGELOG.md) for other packages.
 
+### v1.5.0
+
+ * The service identifiers `ElkFactory`, `IElementFilter`, `ILayoutConfigurator`, `ILayoutPreprocessor` and `ILayoutPostprocessor` are created with `Symbol.for`, so they stay identical when an application loads more than one copy of this package ([#582](https://github.com/eclipse-sprotty/sprotty/pull/582)).
+
+Fixed issues and closed PRs: https://github.com/eclipse-sprotty/sprotty/milestone/16?closed=1
+
+-----
+
 ### v1.0.0 (Oct. 2023)
 
 This version marks the transition of Sprotty's incubation phase into maturity. As part of this, all deprecated API have been removed.

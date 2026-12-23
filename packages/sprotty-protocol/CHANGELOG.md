@@ -2,6 +2,16 @@
 
 This change log covers only the client-server protocol of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/master/CHANGELOG.md) for other packages.
 
+### v1.5.0
+
+ * `DiagramServer` accepts the option `microLayoutOnModelUpdate` sent with `RequestModelAction`, which replaces `needsClientLayout` as in 2.0, and has a new getter of the same name ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)). If a client sends both options, the new one takes precedence.
+ * The getters `needsClientLayout` and `needsServerLayout` of `DiagramServer` are deprecated. The corresponding options still work as before, but they are removed in 2.0, where `DiagramServer` runs its layout engine whenever it has one.
+ * `Point.normalize` no longer returns the origin for vectors of length 1, and `angleBetweenPoints` no longer returns `NaN` for some collinear vectors ([#597](https://github.com/eclipse-sprotty/sprotty/pull/597)).
+
+Fixed issues and closed PRs: https://github.com/eclipse-sprotty/sprotty/milestone/16?closed=1
+
+-----
+
 ### v1.3.0 (Jul. 2024)
 
  * Moved actions related to SVG exporting from the `sprotty` package ([#459](https://github.com/eclipse-sprotty/sprotty/pull/459)).

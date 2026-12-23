@@ -2,6 +2,15 @@
 
 This change log covers only the Yeoman `generator-sprotty` package of Sprotty. See [here](https://github.com/eclipse-sprotty/sprotty/blob/master/CHANGELOG.md) for other packages.
 
+### v1.5.0
+
+ * The generated project depends on `sprotty` 1.5 and uses the new viewer option `microLayoutOnModelUpdate` instead of the deprecated `needsClientLayout` ([#593](https://github.com/eclipse-sprotty/sprotty/pull/593)).
+ * Updated the `reflect-metadata` dependency of the generated project to version 0.2.
+
+Fixed issues and closed PRs: https://github.com/eclipse-sprotty/sprotty/milestone/16?closed=1
+
+-----
+
 ### v1.0.0 (Oct. 2023)
 
 Several improvements of the generator template were made in ([#388](https://github.com/eclipse-sprotty/sprotty/pull/388)):
